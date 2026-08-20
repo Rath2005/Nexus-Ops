@@ -1,0 +1,454 @@
+<!-- views/employees/index.ejs -->
+<link rel="stylesheet" href="/css/pages/modules.css">
+
+<div class="page-header mb-4">
+  <div>
+    <h4><i class="bi bi-people-fill me-2"></i>Employees</h4>
+    <p class="page-subtitle">Manage your team members and HR records</p>
+  </div>
+  <div class="page-actions">
+    <div class="input-group search-bar">
+      <span class="input-group-text"><i class="bi bi-search"></i></span>
+      <input type="text" class="form-control" id="emp-search" placeholder="Search employees...">
+    </div>
+    <select class="form-select form-select-sm" id="emp-status-filter" style="width:auto;">
+      <option value="">All Status</option>
+      <option value="active">Active</option>
+      <option value="on_leave">On Leave</option>
+      <option value="terminated">Terminated</option>
+    </select>
+    <% if (locals.user && (user.role === 'super_admin' || user.role === 'company_admin' || user.role === 'hr')) { %>
+    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addEmployeeModal">
+      <i class="bi bi-plus-lg me-1"></i>Add Employee
+    </button>
+    <% } %>
+    <button class="btn btn-outline-secondary btn-sm" id="export-emp-btn">
+      <i class="bi bi-download me-1"></i>Export
+    </button>
+  </div>
+</div>
+
+<!-- Stats Row -->
+<div class="module-stats-row mb-4" id="emp-stats-row">
+  <div class="mod-stat">
+    <span class="mod-stat-val" id="stat-total">—</span>
+    <span class="mod-stat-label">Total</span>
+  </div>
+  <div class="mod-stat active">
+    <span class="mod-stat-val text-success" id="stat-active">—</span>
+    <span class="mod-stat-label">Active</span>
+  </div>
+  <div class="mod-stat">
+    <span class="mod-stat-val text-warning" id="stat-on-leave">—</span>
+    <span class="mod-stat-label">On Leave</span>
+  </div>
+  <div class="mod-stat">
+    <span class="mod-stat-val text-muted" id="stat-terminated">—</span>
+    <span class="mod-stat-label">Terminated</span>
+  </div>
+</div>
+
+<!-- Employee Cards Grid -->
+<div class="emp-grid" id="emp-grid">
+  <div class="text-center py-5 w-100" id="emp-loading" style="display:none;">
+    <div class="spinner-border text-primary" role="status"></div>
+    <p class="mt-3 text-muted">Loading employees...</p>
+  </div>
+  <div class="empty-state w-100" id="emp-empty" style="display:none;">
+    <i class="bi bi-people"></i>
+    <h6>No employees found</h6>
+    <p class="small">Try adjusting your search or filters.</p>
+  </div>
+</div>
+
+<!-- Pagination -->
+<div class="d-flex justify-content-between align-items-center mt-4" id="emp-pagination-wrap" style="display:none!important;">
+  <span class="text-muted small" id="emp-pagination-info"></span>
+  <div id="emp-pagination"></div>
+</div>
+
+<!-- Add Employee Modal -->
+<div class="modal fade" id="addEmployeeModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content glass-card border-0">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title"><i class="bi bi-person-plus-fill me-2 text-primary"></i>Add New Employee</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div id="add-emp-alert" class="alert d-none"></div>
+        <form id="add-employee-form" novalidate>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">First Name *</label>
+              <input type="text" name="firstName" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Last Name *</label>
+              <input type="text" name="lastName" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Work Email *</label>
+              <input type="email" name="email" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Phone</label>
+              <input type="tel" name="phone" class="form-control">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Designation *</label>
+              <input type="text" name="designation" class="form-control" required placeholder="e.g. Software Engineer">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Department</label>
+              <select name="department" class="form-select" id="dept-select">
+                <option value="">Select Department</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Employment Type</label>
+              <select name="employmentType" class="form-select">
+                <option value="full_time">Full Time</option>
+                <option value="part_time">Part Time</option>
+                <option value="contract">Contract</option>
+                <option value="intern">Intern</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Joining Date *</label>
+              <input type="date" name="joiningDate" class="form-control" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Temporary Password</label>
+              <input type="text" name="password" class="form-control" placeholder="Default: OpsPilot@123">
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer border-0">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" id="save-employee-btn">
+          <span class="btn-text"><i class="bi bi-check-lg me-1"></i>Create Employee</span>
+          <span class="spinner-border spinner-border-sm d-none"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- View/Edit Employee Modal -->
+<div class="modal fade" id="viewEmployeeModal" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content glass-card border-0">
+      <div class="modal-header border-0">
+        <h5 class="modal-title" id="view-emp-name">Employee Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="view-emp-body">
+        <div class="text-center py-4"><div class="spinner-border text-primary" role="status"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+  let currentPage = 1;
+  const limit = 12;
+  let totalPages = 1;
+
+  // ── Render Employee Card ──────────────────────────────────────────────
+  function empCard(e) {
+    const user   = e.user || {};
+    const dept   = e.department?.name || 'No Department';
+    const name   = user.fullName || `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Employee';
+    const avatar = user.avatar?.url || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name)}`;
+    const statusColors = { active: 'success', on_leave: 'warning', terminated: 'danger', inactive: 'secondary' };
+    const color = statusColors[e.status] || 'secondary';
+
+    const curUser = window.auth?.getUser() || {};
+    const isAdminOrHR = ['super_admin', 'company_admin', 'hr'].includes(curUser.role);
+    const deactivateBtnHtml = isAdminOrHR ? `
+      <button class="btn btn-sm btn-outline-danger deactivate-emp-btn" data-id="${e._id}" data-status="${e.status}">
+        <i class="bi bi-${e.status === 'active' ? 'person-dash' : 'person-check'}"></i>
+      </button>
+    ` : '';
+
+    return `
+      <div class="emp-card" data-id="${e._id}">
+        <div class="emp-card-header">
+          <img src="${avatar}" alt="${name}" class="emp-avatar" onerror="this.src='https://api.dicebear.com/7.x/initials/svg?seed=EMP'">
+          <span class="badge bg-${color}-subtle text-${color} emp-status-badge">${e.status?.replace(/_/g,' ') || 'active'}</span>
+        </div>
+        <div class="emp-card-body">
+          <h6 class="emp-name">${name}</h6>
+          <p class="emp-designation">${e.designation}</p>
+          <p class="emp-dept"><i class="bi bi-building me-1"></i>${dept}</p>
+          <p class="emp-id text-muted small"><i class="bi bi-person-badge me-1"></i>${e.employeeId}</p>
+        </div>
+        <div class="emp-card-actions">
+          <button class="btn btn-sm btn-outline-primary view-emp-btn" data-id="${e._id}"><i class="bi bi-eye"></i></button>
+          <a href="mailto:${user.email}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-envelope"></i></a>
+          ${deactivateBtnHtml}
+        </div>
+      </div>`;
+  }
+
+  // ── Load Employees ────────────────────────────────────────────────────
+  async function loadEmployees(page = 1) {
+    const search  = document.getElementById('emp-search').value;
+    const status  = document.getElementById('emp-status-filter').value;
+    const loading = document.getElementById('emp-loading');
+    const empty   = document.getElementById('emp-empty');
+    const grid    = document.getElementById('emp-grid');
+
+    // Show spinner, hide empty state, remove old cards
+    loading.style.display = 'block';
+    empty.style.display = 'none';
+    grid.querySelectorAll('.emp-card').forEach(c => c.remove());
+
+    try {
+      const curUser = window.auth?.getUser() || {};
+      const isAdminOrHR = ['super_admin', 'company_admin', 'hr'].includes(curUser.role);
+
+      let url;
+      if (isAdminOrHR) {
+        const params = new URLSearchParams({ page, limit, ...(search && {search}), ...(status && {status}) });
+        url = `/api/employees?${params}`;
+      } else {
+        url = `/api/employees/directory`;
+      }
+
+      const res = await window.api.get(url);
+      let employees = res.data || [];
+      const meta = res.meta || {};
+
+      // Local filter for standard directory view
+      if (!isAdminOrHR) {
+        if (search) {
+          const sQuery = search.toLowerCase();
+          employees = employees.filter(e => {
+            const name = (e.user?.fullName || `${e.user?.firstName || ''} ${e.user?.lastName || ''}`).toLowerCase();
+            const des = (e.designation || '').toLowerCase();
+            return name.includes(sQuery) || des.includes(sQuery);
+          });
+        }
+        if (status) {
+          employees = employees.filter(e => e.status === status);
+        }
+      }
+
+      totalPages = meta.pages || 1;
+      currentPage = page;
+
+      loading.style.display = 'none';
+
+      if (!employees.length) {
+        empty.style.display = 'block';
+        document.getElementById('emp-pagination-wrap').style.display = 'none';
+        return;
+      }
+
+      grid.insertAdjacentHTML('beforeend', employees.map(empCard).join(''));
+      
+      if (isAdminOrHR) {
+        document.getElementById('emp-pagination-wrap').style.display = 'flex';
+        document.getElementById('emp-pagination-info').textContent = `Showing ${employees.length} of ${meta.total || employees.length} employees`;
+        renderPagination(meta);
+      } else {
+        document.getElementById('emp-pagination-wrap').style.display = 'none';
+      }
+
+      // Bind actions
+      grid.querySelectorAll('.view-emp-btn').forEach(btn => {
+        btn.addEventListener('click', () => viewEmployee(btn.dataset.id));
+      });
+      grid.querySelectorAll('.deactivate-emp-btn').forEach(btn => {
+        btn.addEventListener('click', () => toggleStatus(btn.dataset.id, btn.dataset.status));
+      });
+    } catch (err) {
+      loading.style.display = 'none';
+      empty.innerHTML = `
+        <i class="bi bi-exclamation-triangle text-warning"></i>
+        <h6>Could not load employees</h6>
+        <p class="small text-muted">${err?.message || 'Please check your session and try again.'}</p>`;
+      empty.style.display = 'block';
+    }
+  }
+
+  // ── Load Stats ────────────────────────────────────────────────────────
+  async function loadStats() {
+    try {
+      const res = await window.api.get('/api/employees?limit=1');
+      const meta = res.meta || {};
+      document.getElementById('stat-total').textContent   = meta.total || 0;
+    } catch {}
+    // Fetch status-specific counts
+    ['active','on_leave','terminated'].forEach(async (s) => {
+      try {
+        const r = await window.api.get(`/api/employees?status=${s}&limit=1`);
+        const id = `stat-${s.replace('_','-')}`;
+        const el = document.getElementById(id);
+        if (el) el.textContent = r.meta?.total || 0;
+      } catch {}
+    });
+  }
+
+  // ── View Employee ─────────────────────────────────────────────────────
+  async function viewEmployee(id) {
+    const modal = new bootstrap.Modal(document.getElementById('viewEmployeeModal'));
+    modal.show();
+    const body = document.getElementById('view-emp-body');
+    body.innerHTML = `<div class="text-center py-4"><div class="spinner-border text-primary" role="status"></div></div>`;
+    try {
+      const res = await window.api.get(`/api/employees/${id}`);
+      const e   = res.data;
+      const user = e.user || {};
+      const name = user.fullName || `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Employee';
+      const avatar = user.avatar?.url || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name)}`;
+      document.getElementById('view-emp-name').textContent = name;
+      body.innerHTML = `
+        <div class="row g-4">
+          <div class="col-md-3 text-center">
+            <img src="${avatar}" class="rounded-circle mb-3" style="width:100px;height:100px;object-fit:cover;" onerror="this.src='https://api.dicebear.com/7.x/initials/svg?seed=EMP'">
+            <h6 class="fw-bold">${name}</h6>
+            <p class="text-muted small">${e.designation}</p>
+            <span class="badge bg-primary-subtle text-primary">${e.employeeId}</span>
+          </div>
+          <div class="col-md-9">
+            <div class="row g-3">
+              <div class="col-md-6"><div class="detail-field"><label>Email</label><span>${user.email||'—'}</span></div></div>
+              <div class="col-md-6"><div class="detail-field"><label>Phone</label><span>${user.phone||'—'}</span></div></div>
+              <div class="col-md-6"><div class="detail-field"><label>Department</label><span>${e.department?.name||'—'}</span></div></div>
+              <div class="col-md-6"><div class="detail-field"><label>Employment Type</label><span>${(e.employmentType||'').replace(/_/g,' ')}</span></div></div>
+              <div class="col-md-6"><div class="detail-field"><label>Joining Date</label><span>${e.joiningDate ? new Date(e.joiningDate).toLocaleDateString() : '—'}</span></div></div>
+              <div class="col-md-6"><div class="detail-field"><label>Years of Service</label><span>${e.yearsOfService || 0} yrs</span></div></div>
+              <div class="col-md-6"><div class="detail-field"><label>Status</label><span class="text-capitalize">${(e.status||'').replace(/_/g,' ')}</span></div></div>
+              <div class="col-md-6"><div class="detail-field"><label>Reporting Manager</label><span>${e.reportingManager?.fullName||'—'}</span></div></div>
+            </div>
+            <hr>
+            <h6 class="fw-semibold mb-3">Leave Balance</h6>
+            <div class="row g-2">
+              ${Object.entries(e.leaveBalance||{}).map(([k,v]) =>
+                `<div class="col-4 col-md-2"><div class="text-center p-2 bg-secondary-subtle rounded text-dark"><div class="fw-bold fs-5">${v}</div><div style="font-size:.7rem; opacity:0.8; font-weight:600;">${k}</div></div></div>`
+              ).join('')}
+            </div>
+          </div>
+        </div>`;
+    } catch {
+      body.innerHTML = `<div class="text-center py-4 text-muted">Could not load employee details.</div>`;
+    }
+  }
+
+  // ── Toggle Status ─────────────────────────────────────────────────────
+  async function toggleStatus(id, currentStatus) {
+    const newStatus = currentStatus === 'active' ? 'terminated' : 'active';
+    if (!confirm(`Are you sure you want to ${newStatus === 'active' ? 'reactivate' : 'deactivate'} this employee?`)) return;
+    try {
+      await window.api.put(`/api/employees/${id}/status`, { status: newStatus });
+      loadEmployees(currentPage);
+    } catch (err) {
+      alert('Failed to update status: ' + err.message);
+    }
+  }
+
+  // ── Render Pagination ─────────────────────────────────────────────────
+  function renderPagination(meta) {
+    const wrap = document.getElementById('emp-pagination');
+    if (!meta?.pages || meta.pages <= 1) { wrap.innerHTML = ''; return; }
+    let html = `<nav><ul class="pagination pagination-sm mb-0">`;
+    for (let i = 1; i <= meta.pages; i++) {
+      html += `<li class="page-item ${i === currentPage ? 'active' : ''}">
+        <button class="page-link" data-page="${i}">${i}</button></li>`;
+    }
+    html += `</ul></nav>`;
+    wrap.innerHTML = html;
+    wrap.querySelectorAll('[data-page]').forEach(btn => {
+      btn.addEventListener('click', () => loadEmployees(parseInt(btn.dataset.page)));
+    });
+  }
+
+  // ── Add Employee Form ─────────────────────────────────────────────────
+  document.getElementById('save-employee-btn')?.addEventListener('click', async () => {
+    const form = document.getElementById('add-employee-form');
+    const alertBox = document.getElementById('add-emp-alert');
+    if (!form.checkValidity()) { form.classList.add('was-validated'); return; }
+
+    const btn = document.getElementById('save-employee-btn');
+    btn.querySelector('.btn-text').classList.add('d-none');
+    btn.querySelector('.spinner-border').classList.remove('d-none');
+    btn.disabled = true;
+
+    const fd = new FormData(form);
+    const payload = {
+      firstName: fd.get('firstName'),
+      lastName:  fd.get('lastName'),
+      fullName: `${fd.get('firstName')} ${fd.get('lastName')}`,
+      email:    fd.get('email'),
+      phone:    fd.get('phone'),
+      designation: fd.get('designation'),
+      department:  fd.get('department') || undefined,
+      employmentType: fd.get('employmentType'),
+      joiningDate:    fd.get('joiningDate'),
+      password:       fd.get('password') || undefined,
+    };
+
+    try {
+      await window.api.post('/api/employees', payload);
+      bootstrap.Modal.getInstance(document.getElementById('addEmployeeModal'))?.hide();
+      form.reset(); form.classList.remove('was-validated');
+      loadEmployees(1); loadStats();
+    } catch (err) {
+      alertBox.className = 'alert alert-danger';
+      alertBox.textContent = err.message || 'Failed to create employee';
+      alertBox.classList.remove('d-none');
+    } finally {
+      btn.querySelector('.btn-text').classList.remove('d-none');
+      btn.querySelector('.spinner-border').classList.add('d-none');
+      btn.disabled = false;
+    }
+  });
+
+  // ── Search & Filter ───────────────────────────────────────────────────
+  let searchTimer;
+  document.getElementById('emp-search')?.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => loadEmployees(1), 400);
+  });
+  document.getElementById('emp-status-filter')?.addEventListener('change', () => loadEmployees(1));
+
+  // ── Export ────────────────────────────────────────────────────────────
+  document.getElementById('export-emp-btn')?.addEventListener('click', async () => {
+    try {
+      const res = await window.api.get('/api/reports/employees/export?format=excel', { responseType: 'blob' });
+      const url = URL.createObjectURL(new Blob([res]));
+      const a = Object.assign(document.createElement('a'), { href: url, download: 'employees.xlsx' });
+      a.click(); URL.revokeObjectURL(url);
+    } catch { alert('Export not yet available. Configure reports service.'); }
+  });
+
+  // ── Load Departments ──────────────────────────────────────────────────
+  async function loadDepartments() {
+    const user = window.auth?.getUser();
+    const companyId = user?.company;
+    if (!companyId) return;
+    try {
+      const res = await window.api.get(`/api/companies/${companyId}/departments`);
+      const depts = res.data || [];
+      const select = document.getElementById('dept-select');
+      if (select) {
+        select.innerHTML = '<option value="">Select Department</option>' +
+          depts.map(d => `<option value="${d._id}">${d.name}</option>`).join('');
+      }
+    } catch (err) {
+      console.error('Failed to load departments:', err);
+    }
+  }
+
+  // ── Init ──────────────────────────────────────────────────────────────
+  loadStats();
+  loadEmployees(1);
+  loadDepartments();
+})();
+</script>

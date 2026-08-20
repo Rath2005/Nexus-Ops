@@ -1,0 +1,388 @@
+<!-- views/inventory/index.ejs -->
+<link rel="stylesheet" href="/css/pages/modules.css">
+
+<div class="page-header mb-4">
+  <div>
+    <h4><i class="bi bi-box-seam me-2"></i>Inventory & Supplies</h4>
+    <p class="page-subtitle">Manage office items, stock limits, vendors, and procurement requests</p>
+  </div>
+  <div class="page-actions">
+    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addItemModal">
+      <i class="bi bi-plus-lg me-1"></i>Add Item
+    </button>
+    <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addPOModal">
+      <i class="bi bi-file-earmark-plus me-1"></i>Create PO
+    </button>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="module-stats-row mb-4">
+  <div class="mod-stat"><span class="mod-stat-val" id="inv-total">—</span><span class="mod-stat-label">Total SKUs</span></div>
+  <div class="mod-stat"><span class="mod-stat-val text-danger" id="inv-low">—</span><span class="mod-stat-label">Low Stock</span></div>
+  <div class="mod-stat"><span class="mod-stat-val text-success" id="inv-value">—</span><span class="mod-stat-label">Stock Value</span></div>
+</div>
+
+<!-- Tabs -->
+<ul class="nav nav-tabs mb-4" id="inventory-tabs">
+  <li class="nav-item"><a class="nav-link active" data-tab="items" href="#">Stock Items</a></li>
+  <li class="nav-item"><a class="nav-link" data-tab="purchase-orders" href="#">Purchase Orders</a></li>
+  <li class="nav-item"><a class="nav-link" data-tab="vendors" href="#">Vendors</a></li>
+</ul>
+
+<!-- Items Tab -->
+<div id="tab-items">
+  <div class="d-flex gap-2 mb-3 align-items-center">
+    <div class="input-group search-bar"><span class="input-group-text"><i class="bi bi-search"></i></span><input type="text" class="form-control" id="inv-search" placeholder="Search sku, name..."></div>
+    <div class="form-check form-switch ms-3">
+      <input class="form-check-input" type="checkbox" id="low-stock-toggle">
+      <label class="form-check-label text-muted small" for="low-stock-toggle">Show Low Stock Only</label>
+    </div>
+  </div>
+  <div class="data-table-wrap">
+    <table class="data-table">
+      <thead><tr>
+        <th>SKU</th><th>Item Name</th><th>Category</th><th>Qty On Hand</th><th>Reorder Level</th><th>Unit Cost</th><th>Actions</th>
+      </tr></thead>
+      <tbody id="items-tbody">
+        <tr><td colspan="7" class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary" role="status"></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- PO Tab -->
+<div id="tab-purchase-orders" style="display:none;">
+  <div class="data-table-wrap">
+    <table class="data-table">
+      <thead><tr>
+        <th>PO Number</th><th>Vendor</th><th>Total Amount</th><th>Status</th><th>Order Date</th><th>Expected Delivery</th><th>Actions</th>
+      </tr></thead>
+      <tbody id="po-tbody">
+        <tr><td colspan="7" class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary" role="status"></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Vendors Tab -->
+<div id="tab-vendors" style="display:none;">
+  <div class="data-table-wrap">
+    <table class="data-table">
+      <thead><tr>
+        <th>Name</th><th>Category</th><th>Contact Person</th><th>Email</th><th>Phone</th><th>Actions</th>
+      </tr></thead>
+      <tbody id="vendor-tbody">
+        <tr><td colspan="6" class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary" role="status"></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Add Item Modal -->
+<div class="modal fade" id="addItemModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content glass-card border-0">
+      <div class="modal-header border-0">
+        <h5 class="modal-title"><i class="bi bi-box-seam me-2 text-primary"></i>Add Inventory Item</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="add-item-form" novalidate>
+          <div class="mb-3"><label class="form-label">Item Name *</label><input type="text" name="name" class="form-control" required placeholder="e.g. A4 Copy Paper"></div>
+          <div class="row g-3">
+            <div class="col-6"><label class="form-label">SKU</label><input type="text" name="sku" class="form-control" placeholder="Auto-generated if blank"></div>
+            <div class="col-6"><label class="form-label">Category *</label>
+              <select name="category" class="form-select" required>
+                <option value="stationery">Stationery</option><option value="pantry">Pantry Supplies</option>
+                <option value="electronics">Electronics</option><option value="furniture">Furniture</option>
+                <option value="cleaning">Cleaning Supplies</option><option value="other">Other</option>
+              </select>
+            </div>
+            <div class="col-6"><label class="form-label">Initial Quantity *</label><input type="number" name="quantity" class="form-control" required value="0"></div>
+            <div class="col-6"><label class="form-label">Reorder Level *</label><input type="number" name="reorderLevel" class="form-control" required value="5"></div>
+            <div class="col-6"><label class="form-label">Unit Cost ($) *</label><input type="number" name="unitCost" class="form-control" required placeholder="0.00" step="0.01"></div>
+            <div class="col-6"><label class="form-label">Location in Room</label><input type="text" name="location" class="form-control" placeholder="e.g. Shelf B4"></div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer border-0">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" id="save-item-btn">Create Item</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Stock Adjust Modal -->
+<div class="modal fade" id="adjustStockModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content glass-card border-0">
+      <div class="modal-header border-0">
+        <h5 class="modal-title"><i class="bi bi-arrow-left-right me-2 text-warning"></i>Adjust Stock Level</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="adjust-stock-form">
+          <input type="hidden" id="adjust-item-id">
+          <div class="mb-3"><label class="form-label">Adjustment Amount (+/-) *</label><input type="number" id="adjust-amount" class="form-control" required placeholder="e.g. -2 or 5"></div>
+          <div class="mb-3"><label class="form-label">Reason *</label><input type="text" id="adjust-reason" class="form-control" required placeholder="e.g. Office consumption"></div>
+        </form>
+      </div>
+      <div class="modal-footer border-0">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-warning" id="confirm-adjust-btn">Apply Adjustment</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Create PO Modal -->
+<div class="modal fade" id="addPOModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content glass-card border-0">
+      <div class="modal-header border-0">
+        <h5 class="modal-title"><i class="bi bi-file-earmark-plus me-2 text-primary"></i>Create Purchase Order</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="add-po-form" novalidate>
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Select Vendor *</label><select name="vendor" class="form-select" id="po-vendor-select" required><option value="">Choose...</option></select></div>
+            <div class="col-md-6"><label class="form-label">Expected Delivery Date</label><input type="date" name="expectedDeliveryDate" class="form-control"></div>
+            <div class="col-12"><label class="form-label">Delivery Address</label><input type="text" name="deliveryAddress" class="form-control" placeholder="Main Office address"></div>
+            <div class="col-12">
+              <h6 class="mt-3">Line Items</h6>
+              <div id="po-line-items">
+                <div class="row g-2 mb-2 align-items-end po-line-item-row">
+                  <div class="col-5"><label class="form-label small">Item Detail Name *</label><input type="text" name="lineItems[0].item" class="form-control form-control-sm" required placeholder="Paper boxes"></div>
+                  <div class="col-3"><label class="form-label small">Quantity *</label><input type="number" name="lineItems[0].quantity" class="form-control form-control-sm" required value="1"></div>
+                  <div class="col-3"><label class="form-label small">Unit Price ($) *</label><input type="number" name="lineItems[0].unitPrice" class="form-control form-control-sm" required step="0.01" value="0.00"></div>
+                </div>
+              </div>
+            </div>
+            <div class="col-12"><label class="form-label">Notes</label><textarea name="notes" class="form-control" rows="2"></textarea></div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer border-0">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" id="save-po-btn">Save Purchase Order</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+  const fmt = n => new Intl.NumberFormat('en-US', { style:'currency', currency:'USD', maximumFractionDigits:0 }).format(n||0);
+
+  // ── Stats ─────────────────────────────────────────────────────────────
+  async function loadStats() {
+    try {
+      const res = await window.api.get('/api/inventory/items?limit=1');
+      document.getElementById('inv-total').textContent = res.meta?.total || 0;
+
+      const lowRes = await window.api.get('/api/inventory/items?lowStock=true&limit=1');
+      document.getElementById('inv-low').textContent = lowRes.meta?.total || 0;
+
+      // Mock value aggregate or read from server endpoint
+      const statsRes = await window.api.get('/api/inventory/items?limit=100');
+      const val = (statsRes.data || []).reduce((sum, item) => sum + ((item.quantity||0) * (item.unitCost||0)), 0);
+      document.getElementById('inv-value').textContent = fmt(val);
+    } catch {}
+  }
+
+  // ── Load Items ────────────────────────────────────────────────────────
+  async function loadItems(page = 1) {
+    const search = document.getElementById('inv-search').value;
+    const lowStock = document.getElementById('low-stock-toggle').checked;
+    const tbody = document.getElementById('items-tbody');
+
+    try {
+      const params = new URLSearchParams({ page, limit: 20, ...(search&&{search}), ...(lowStock&&{lowStock: 'true'}) });
+      const res = await window.api.get(`/api/inventory/items?${params}`);
+      const items = res.data || [];
+
+      if (!items.length) {
+        tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state py-4"><i class="bi bi-box-seam"></i><h6>No stock items found</h6></div></td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = items.map(item => `
+        <tr>
+          <td class="fw-medium">${item.sku}</td>
+          <td class="fw-medium">${item.name}</td>
+          <td><span class="badge bg-secondary-subtle text-secondary">${item.category}</span></td>
+          <td class="fw-bold ${item.quantity <= item.reorderLevel ? 'text-danger' : 'text-success'}">${item.quantity}</td>
+          <td>${item.reorderLevel}</td>
+          <td>${fmt(item.unitCost)}</td>
+          <td>
+            <button class="btn btn-xs btn-warning me-1" onclick="openAdjustModal('${item._id}')">Adjust Qty</button>
+            <button class="btn btn-xs btn-outline-danger" onclick="deleteItem('${item._id}')"><i class="bi bi-trash"></i></button>
+          </td>
+        </tr>`).join('');
+    } catch {
+      tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-4">Could not load items.</td></tr>`;
+    }
+  }
+
+  window.openAdjustModal = (id) => {
+    document.getElementById('adjust-item-id').value = id;
+    const modal = new bootstrap.Modal(document.getElementById('adjustStockModal'));
+    modal.show();
+  };
+
+  window.deleteItem = async (id) => {
+    if (!confirm('Delete this item?')) return;
+    try {
+      await window.api.delete(`/api/inventory/items/${id}`);
+      loadItems(); loadStats();
+    } catch (err) { alert(err.message); }
+  };
+
+  // Adjust stock qty
+  document.getElementById('confirm-adjust-btn')?.addEventListener('click', async () => {
+    const id = document.getElementById('adjust-item-id').value;
+    const adjustment = parseInt(document.getElementById('adjust-amount').value);
+    const reason     = document.getElementById('adjust-reason').value;
+    if (isNaN(adjustment) || !reason) { alert('Fill in all fields'); return; }
+
+    try {
+      await window.api.post(`/api/inventory/items/${id}/adjust`, { adjustment, reason });
+      bootstrap.Modal.getInstance(document.getElementById('adjustStockModal'))?.hide();
+      loadItems(); loadStats();
+      document.getElementById('adjust-stock-form').reset();
+    } catch (err) { alert(err.message); }
+  });
+
+  // Save Item
+  document.getElementById('save-item-btn')?.addEventListener('click', async () => {
+    const form = document.getElementById('add-item-form');
+    if (!form.checkValidity()) { form.classList.add('was-validated'); return; }
+    const fd = new FormData(form);
+    try {
+      await window.api.post('/api/inventory/items', Object.fromEntries(fd.entries()));
+      bootstrap.Modal.getInstance(document.getElementById('addItemModal'))?.hide();
+      form.reset(); loadItems(); loadStats();
+    } catch (err) { alert(err.message); }
+  });
+
+  // ── Purchase Orders & Vendors Tab Loading ─────────────────────────────
+  async function loadVendors() {
+    const tbody = document.getElementById('vendor-tbody');
+    try {
+      const res = await window.api.get('/api/inventory/vendors?limit=100');
+      const vends = res.data || [];
+      if (!vends.length) { tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state py-4"><i class="bi bi-briefcase"></i><h6>No vendors configured</h6></div></td></tr>`; return; }
+      tbody.innerHTML = vends.map(v => `
+        <tr>
+          <td class="fw-medium">${v.name}</td>
+          <td><span class="badge bg-secondary-subtle text-secondary">${v.category}</span></td>
+          <td>${v.contactPerson || '—'}</td>
+          <td>${v.email || '—'}</td>
+          <td>${v.phone || '—'}</td>
+          <td><button class="btn btn-xs btn-outline-danger" onclick="deleteVendor('${v._id}')"><i class="bi bi-trash"></i></button></td>
+        </tr>`).join('');
+
+      // Populate PO select
+      const poSel = document.getElementById('po-vendor-select');
+      poSel.innerHTML = '<option value="">Choose...</option>' +
+        vends.map(v => `<option value="${v._id}">${v.name}</option>`).join('');
+    } catch { tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">Could not load vendors.</td></tr>`; }
+  }
+
+  window.deleteVendor = async (id) => {
+    if (!confirm('Delete this vendor?')) return;
+    try { await window.api.delete(`/api/inventory/vendors/${id}`); loadVendors(); } catch (err) { alert(err.message); }
+  };
+
+  async function loadPOs() {
+    const tbody = document.getElementById('po-tbody');
+    try {
+      const res = await window.api.get('/api/inventory/purchase-orders?limit=30');
+      const pos = res.data || [];
+      if (!pos.length) { tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state py-4"><i class="bi bi-file-earmark-text"></i><h6>No purchase orders found</h6></div></td></tr>`; return; }
+      tbody.innerHTML = pos.map(po => `
+        <tr>
+          <td class="fw-medium">${po.poNumber}</td>
+          <td>${po.vendor?.name || '—'}</td>
+          <td class="fw-bold">${fmt(po.totalAmount)}</td>
+          <td><span class="status-badge ${po.status}">${po.status}</span></td>
+          <td>${po.orderDate ? new Date(po.orderDate).toLocaleDateString() : '—'}</td>
+          <td>${po.expectedDeliveryDate ? new Date(po.expectedDeliveryDate).toLocaleDateString() : '—'}</td>
+          <td>
+            ${po.status === 'pending' ? `
+              <button class="btn btn-xs btn-success me-1" onclick="approvePO('${po._id}','approved')">Approve</button>
+              <button class="btn btn-xs btn-outline-danger me-1" onclick="approvePO('${po._id}','rejected')">Reject</button>` : ''}
+            ${po.status === 'approved' ? `<button class="btn btn-xs btn-primary me-1" onclick="receivePO('${po._id}')">Receive Items</button>` : ''}
+          </td>
+        </tr>`).join('');
+    } catch { tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-4">Could not load purchase orders.</td></tr>`; }
+  }
+
+  window.approvePO = async (id, status) => {
+    try {
+      await window.api.put(`/api/inventory/purchase-orders/${id}/approve`, { status });
+      loadPOs();
+    } catch (err) { alert(err.message); }
+  };
+
+  window.receivePO = async (id) => {
+    if (!confirm('Mark all items in this PO as received and update stock levels?')) return;
+    try {
+      await window.api.put(`/api/inventory/purchase-orders/${id}/receive`, {});
+      loadPOs(); loadItems(); loadStats();
+    } catch (err) { alert(err.message); }
+  };
+
+  // Save PO
+  document.getElementById('save-po-btn')?.addEventListener('click', async () => {
+    const form = document.getElementById('add-po-form');
+    if (!form.checkValidity()) { form.classList.add('was-validated'); return; }
+    const fd = new FormData(form);
+    const payload = {
+      vendor: fd.get('vendor'),
+      expectedDeliveryDate: fd.get('expectedDeliveryDate'),
+      deliveryAddress: fd.get('deliveryAddress'),
+      notes: fd.get('notes'),
+      lineItems: [
+        {
+          item: fd.get('lineItems[0].item'),
+          quantity: parseInt(fd.get('lineItems[0].quantity') || 0),
+          unitPrice: parseFloat(fd.get('lineItems[0].unitPrice') || 0)
+        }
+      ]
+    };
+    try {
+      await window.api.post('/api/inventory/purchase-orders', payload);
+      bootstrap.Modal.getInstance(document.getElementById('addPOModal'))?.hide();
+      form.reset(); loadPOs();
+    } catch (err) { alert(err.message); }
+  });
+
+  // Tab change
+  document.querySelectorAll('#inventory-tabs .nav-link').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      document.querySelectorAll('#inventory-tabs .nav-link').forEach(l => l.classList.remove('active'));
+      link.classList.add('active');
+      ['items','purchase-orders','vendors'].forEach(t => document.getElementById(`tab-${t}`).style.display = 'none');
+      const tab = link.dataset.tab;
+      document.getElementById(`tab-${tab}`).style.display = 'block';
+      if (tab === 'purchase-orders') loadPOs();
+      if (tab === 'vendors') loadVendors();
+    });
+  });
+
+  // Filters
+  let sit; document.getElementById('inv-search')?.addEventListener('input', () => { clearTimeout(sit); sit = setTimeout(() => loadItems(1), 400); });
+  document.getElementById('low-stock-toggle')?.addEventListener('change', () => loadItems(1));
+
+  // Init
+  loadStats();
+  loadItems(1);
+  loadVendors(); // Loaded in background to fill PO select
+})();
+</script>

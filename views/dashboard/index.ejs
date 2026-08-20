@@ -1,0 +1,731 @@
+<!-- Dashboard Page: views/dashboard/index.ejs -->
+<link rel="stylesheet" href="/css/pages/dashboard.css">
+
+<% const r = user.role; %>
+<% const isFinance = ['super_admin', 'company_admin', 'finance_manager'].includes(r); %>
+<% const isHR = ['super_admin', 'company_admin', 'hr'].includes(r); %>
+<% const isProjects = ['super_admin', 'company_admin', 'project_manager', 'team_lead', 'employee'].includes(r); %>
+
+<!-- ── Page Header ─────────────────────────────────────────────────── -->
+<div class="page-header mb-4">
+  <div>
+    <h4><i class="bi bi-grid-1x2-fill me-2"></i>Command Center</h4>
+    <p class="page-subtitle" id="dash-greeting">Welcome back! Here's your business overview.</p>
+  </div>
+  <div class="page-actions">
+    <button class="btn btn-sm btn-outline-secondary" id="refresh-dash-btn" title="Refresh">
+      <i class="bi bi-arrow-clockwise"></i>
+    </button>
+    <button class="btn btn-sm btn-outline-primary" id="dash-ai-btn">
+      <i class="bi bi-stars me-1"></i>AI Summary
+    </button>
+    <div class="dropdown">
+      <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+        <i class="bi bi-download me-1"></i>Export
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li><a class="dropdown-item" href="#" id="export-pdf-btn"><i class="bi bi-file-pdf me-2"></i>Export PDF</a></li>
+        <li><a class="dropdown-item" href="#" id="export-excel-btn"><i class="bi bi-file-earmark-excel me-2"></i>Export Excel</a></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ── Quick Stats Bar ─────────────────────────────────────────────── -->
+<div class="quick-stats-bar mb-4" id="quick-stats-bar">
+  <div class="quick-stat">
+    <span class="quick-stat-icon text-warning"><i class="bi bi-bell-fill"></i></span>
+    <div class="quick-stat-info">
+      <div class="quick-stat-value" id="qs-notifs">—</div>
+      <div class="quick-stat-label">Unread Notifications</div>
+    </div>
+  </div>
+  <% if (isProjects) { %>
+  <div class="quick-stat">
+    <span class="quick-stat-icon text-info"><i class="bi bi-calendar-check"></i></span>
+    <div class="quick-stat-info">
+      <div class="quick-stat-value" id="qs-today-tasks">—</div>
+      <div class="quick-stat-label">Tasks Due Today</div>
+    </div>
+  </div>
+  <% } %>
+  <% if (isFinance) { %>
+  <div class="quick-stat">
+    <span class="quick-stat-icon text-danger"><i class="bi bi-exclamation-circle-fill"></i></span>
+    <div class="quick-stat-info">
+      <div class="quick-stat-value" id="qs-overdue-inv">—</div>
+      <div class="quick-stat-label">Overdue Invoices</div>
+    </div>
+  </div>
+  <% } %>
+</div>
+
+<!-- ── KPI Cards ───────────────────────────────────────────────────── -->
+<div class="kpi-grid mb-4" id="kpi-grid">
+  <% if (isFinance) { %>
+  <!-- Revenue -->
+  <div class="kpi-card" id="kpi-revenue">
+    <div class="kpi-icon green"><i class="bi bi-currency-dollar"></i></div>
+    <div class="kpi-body">
+      <div class="kpi-value kpi-currency" data-key="revenue">—</div>
+      <div class="kpi-label">Monthly Revenue</div>
+      <div class="kpi-badge neutral" id="kpi-revenue-badge"><i class="bi bi-dash"></i> —</div>
+    </div>
+  </div>
+  <!-- Net Profit -->
+  <div class="kpi-card" id="kpi-profit">
+    <div class="kpi-icon teal"><i class="bi bi-graph-up-arrow"></i></div>
+    <div class="kpi-body">
+      <div class="kpi-value kpi-currency" data-key="profit">—</div>
+      <div class="kpi-label">Net Profit</div>
+    </div>
+  </div>
+  <!-- Expenses -->
+  <div class="kpi-card">
+    <div class="kpi-icon rose"><i class="bi bi-wallet2"></i></div>
+    <div class="kpi-body">
+      <div class="kpi-value kpi-currency" data-key="expenses">—</div>
+      <div class="kpi-label">Monthly Expenses</div>
+    </div>
+  </div>
+  <!-- Total Assets -->
+  <div class="kpi-card">
+    <div class="kpi-icon sky"><i class="bi bi-laptop-fill"></i></div>
+    <div class="kpi-body">
+      <div class="kpi-value" data-key="totalAssets">—</div>
+      <div class="kpi-label">Company Assets</div>
+      <div class="kpi-badge down" id="kpi-stock-badge" style="display:none;"><i class="bi bi-box-seam"></i> <span id="stock-count">0</span> low stock</div>
+    </div>
+  </div>
+  <% } %>
+
+  <% if (isHR) { %>
+  <!-- Employees -->
+  <div class="kpi-card" id="kpi-employees">
+    <div class="kpi-icon indigo"><i class="bi bi-people-fill"></i></div>
+    <div class="kpi-body">
+      <div class="kpi-value" data-key="employees">—</div>
+      <div class="kpi-label">Active Employees</div>
+      <div class="kpi-badge neutral" id="kpi-present-badge"><i class="bi bi-person-check"></i> — present today</div>
+    </div>
+  </div>
+  <!-- Pending Leaves -->
+  <div class="kpi-card">
+    <div class="kpi-icon orange"><i class="bi bi-calendar-x-fill"></i></div>
+    <div class="kpi-body">
+      <div class="kpi-value" data-key="pendingLeaves">—</div>
+      <div class="kpi-label">Pending Leave Requests</div>
+    </div>
+  </div>
+  <% } %>
+
+  <% if (isProjects) { %>
+  <!-- Active Projects -->
+  <div class="kpi-card">
+    <div class="kpi-icon violet"><i class="bi bi-kanban-fill"></i></div>
+    <div class="kpi-body">
+      <div class="kpi-value" data-key="activeProjects">—</div>
+      <div class="kpi-label">Active Projects</div>
+    </div>
+  </div>
+  <!-- Open Tasks -->
+  <div class="kpi-card">
+    <div class="kpi-icon amber"><i class="bi bi-check2-square"></i></div>
+    <div class="kpi-body">
+      <div class="kpi-value" data-key="openTasks">—</div>
+      <div class="kpi-label">Open Tasks</div>
+      <div class="kpi-badge down" id="kpi-overdue-badge" style="display:none;"><i class="bi bi-exclamation-circle"></i> <span id="overdue-count">0</span> overdue</div>
+    </div>
+  </div>
+  <% } %>
+</div>
+
+<!-- ── Charts Row 1: Revenue + Task Completion ─────────────────────── -->
+<% if (isFinance || isProjects) { %>
+<div class="row g-4 mb-4">
+  <% if (isFinance) { %>
+  <!-- Revenue Line Chart -->
+  <div class="<%= isProjects ? 'col-xl-8' : 'col-12' %>">
+    <div class="chart-card h-100">
+      <div class="chart-header">
+        <div>
+          <h6 class="chart-title">Revenue & Expenses</h6>
+          <p class="chart-subtitle">6-month financial overview</p>
+        </div>
+        <div class="chart-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#6366f1"></div>Revenue</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#fb7185"></div>Expenses</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#2dd4bf"></div>Profit</div>
+        </div>
+      </div>
+      <div style="position:relative; height:280px;">
+        <canvas id="revenueChart"></canvas>
+        <div class="chart-loading" id="revenue-loading">
+          <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <% } %>
+
+  <% if (isProjects) { %>
+  <!-- Project Status Donut -->
+  <div class="<%= isFinance ? 'col-xl-4' : 'col-12' %>">
+    <div class="chart-card h-100">
+      <div class="chart-header">
+        <div>
+          <h6 class="chart-title">Project Status</h6>
+          <p class="chart-subtitle">Distribution by status</p>
+        </div>
+      </div>
+      <div style="position:relative; height:240px; display:flex; align-items:center; justify-content:center;">
+        <canvas id="projectStatusChart"></canvas>
+        <div class="chart-loading" id="projectStatus-loading">
+          <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+        </div>
+      </div>
+      <div id="projectStatus-legend" class="chart-legend flex-wrap justify-content-center mt-2"></div>
+    </div>
+  </div>
+  <% } %>
+</div>
+<% } %>
+
+<!-- ── Charts Row 2: Departments + Attendance (HR / Admins only) ─────────────────────── -->
+<% if (isHR) { %>
+<div class="row g-4 mb-4">
+  <!-- Department Headcount -->
+  <div class="col-xl-5">
+    <div class="chart-card h-100">
+      <div class="chart-header">
+        <div>
+          <h6 class="chart-title">Department Headcount</h6>
+          <p class="chart-subtitle">Active employees by department</p>
+        </div>
+      </div>
+      <div style="position:relative; height:260px;">
+        <canvas id="deptChart"></canvas>
+        <div class="chart-loading" id="dept-loading">
+          <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7-Day Attendance -->
+  <div class="col-xl-7">
+    <div class="chart-card h-100">
+      <div class="chart-header">
+        <div>
+          <h6 class="chart-title">Attendance (Last 7 Days)</h6>
+          <p class="chart-subtitle">Present, absent, late</p>
+        </div>
+        <div class="chart-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#22c55e"></div>Present</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#ef4444"></div>Absent</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#f97316"></div>Late</div>
+        </div>
+      </div>
+      <div style="position:relative; height:260px;">
+        <canvas id="attendanceChart"></canvas>
+        <div class="chart-loading" id="attendance-loading">
+          <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<% } %>
+
+<% if (isProjects) { %>
+<!-- ── AI Task Advisor Row ────────────────────────────────────────── -->
+<div class="row g-4 mb-4" id="ai-task-advisor-row">
+  <div class="col-12">
+    <div class="chart-card">
+      <div class="chart-header d-flex justify-content-between align-items-center">
+        <h6 class="chart-title"><i class="bi bi-stars me-2 text-indigo"></i>AI Task Advisor — Recommended Focus Today</h6>
+        <button class="btn btn-sm btn-outline-secondary" id="refresh-ai-tasks-btn" title="Recalculate Priorities">
+          <i class="bi bi-arrow-clockwise"></i>
+        </button>
+      </div>
+      <div class="card-body" id="ai-task-suggestions">
+        <div class="d-flex align-items-center justify-content-center py-4 text-muted" id="ai-tasks-loading">
+          <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+          <span class="small">Gemini is analyzing your pending tasks and deadlines...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<% } %>
+
+<!-- ── Bottom Row: Activity + Deadlines + Expenses ─────────────────── -->
+<div class="row g-4 mb-4">
+  <!-- Activity Feed -->
+  <div class="<%= isFinance ? 'col-xl-5' : (isHR ? 'col-xl-7' : 'col-xl-6') %>">
+    <div class="chart-card h-100">
+      <div class="chart-header">
+        <h6 class="chart-title"><i class="bi bi-activity me-2"></i>Recent Activity</h6>
+        <a href="#" class="btn btn-link btn-sm text-muted p-0">View all</a>
+      </div>
+      <div class="activity-feed" id="activity-feed">
+        <div class="text-center py-5 text-muted" id="activity-loading">
+          <div class="spinner-border spinner-border-sm" role="status"></div>
+          <p class="mt-2 small">Loading activity...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upcoming Deadlines -->
+  <div class="<%= isFinance ? 'col-xl-4' : (isHR ? 'col-xl-5' : 'col-xl-6') %>">
+    <div class="chart-card h-100">
+      <div class="chart-header">
+        <h6 class="chart-title"><i class="bi bi-alarm-fill me-2 text-warning"></i>Upcoming Deadlines</h6>
+        <span class="badge bg-warning-subtle text-warning">Next 7 days</span>
+      </div>
+      <div class="deadline-list" id="deadline-list">
+        <div class="text-center py-4 text-muted" id="deadline-loading">
+          <div class="spinner-border spinner-border-sm" role="status"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <% if (isFinance) { %>
+  <!-- Expense by Category -->
+  <div class="col-xl-3">
+    <div class="chart-card h-100">
+      <div class="chart-header">
+        <div>
+          <h6 class="chart-title">Expense Breakdown</h6>
+          <p class="chart-subtitle">By category</p>
+        </div>
+      </div>
+      <div style="position:relative; height:200px; display:flex; align-items:center; justify-content:center;">
+        <canvas id="expenseCatChart"></canvas>
+        <div class="chart-loading" id="expCat-loading">
+          <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+        </div>
+      </div>
+      <div id="expCat-legend" class="chart-legend flex-wrap justify-content-center mt-2"></div>
+    </div>
+  </div>
+  <% } %>
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<style>
+  .chart-loading {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: transparent;
+    z-index: 5;
+  }
+  .chart-loading.hidden { display: none; }
+</style>
+
+<script>
+(function() {
+  'use strict';
+
+  // ── Helpers ─────────────────────────────────────────────────────────
+  const fmt = (n) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n || 0);
+  const num = (n) => new Intl.NumberFormat('en-US').format(n || 0);
+  const timeAgo = (iso) => {
+    const diff = Date.now() - new Date(iso).getTime();
+    const m = Math.floor(diff / 60000);
+    if (m < 1)  return 'just now';
+    if (m < 60) return `${m}m ago`;
+    const h = Math.floor(m / 60);
+    if (h < 24) return `${h}h ago`;
+    return `${Math.floor(h/24)}d ago`;
+  };
+  const daysUntil = (iso) => {
+    const diff = new Date(iso) - new Date();
+    return Math.ceil(diff / 86400000);
+  };
+
+  // ── Chart default theme ──────────────────────────────────────────────
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const gridColor  = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+  const labelColor = isDark ? '#94a3b8' : '#64748b';
+  Chart.defaults.color = labelColor;
+  Chart.defaults.borderColor = gridColor;
+  Chart.defaults.font.family = "'Inter', sans-serif";
+  Chart.defaults.font.size = 12;
+
+  const PALETTE = ['#6366f1','#2dd4bf','#fb7185','#facc15','#38bdf8','#a78bfa','#4ade80','#fb923c'];
+
+  // Donut legend generator
+  function buildLegend(containerId, labels, colors) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    container.innerHTML = labels.map((l, i) =>
+      `<div class="legend-item"><div class="legend-dot" style="background:${colors[i % colors.length]}"></div>${l}</div>`
+    ).join('');
+  }
+
+  // ── Load KPIs ────────────────────────────────────────────────────────
+  async function loadKPIs() {
+    try {
+      const res = await window.api.get('/api/dashboard/kpis');
+      const d = res.data;
+
+      // Fill currency values
+      document.querySelectorAll('.kpi-currency[data-key]').forEach(el => {
+        const key = el.dataset.key;
+        const val = d[key]?.value;
+        if (val !== undefined) el.textContent = fmt(val);
+      });
+
+      // Fill numeric values
+      document.querySelectorAll('.kpi-value:not(.kpi-currency)[data-key]').forEach(el => {
+        const key = el.dataset.key;
+        const val = d[key]?.value;
+        if (val !== undefined) el.textContent = num(val);
+      });
+
+      // Revenue growth badge
+      const growth = d.revenue?.growth;
+      const badge = document.getElementById('kpi-revenue-badge');
+      if (badge && growth !== null && growth !== undefined) {
+        const up = parseFloat(growth) >= 0;
+        badge.className = `kpi-badge ${up ? 'up' : 'down'}`;
+        badge.innerHTML = `<i class="bi bi-arrow-${up ? 'up' : 'down'}"></i> ${Math.abs(growth)}% vs last month`;
+      }
+
+      // Present today badge
+      const presentBadge = document.getElementById('kpi-present-badge');
+      if (presentBadge && d.presentToday) {
+        presentBadge.innerHTML = `<i class="bi bi-person-check"></i> ${d.presentToday.value} present today`;
+        presentBadge.className = 'kpi-badge neutral';
+      }
+
+      // Overdue tasks
+      const overdueBadge = document.getElementById('kpi-overdue-badge');
+      if (overdueBadge && d.overdueTasks?.value > 0) {
+        const oEl = document.getElementById('overdue-count');
+        if (oEl) oEl.textContent = d.overdueTasks.value;
+        overdueBadge.style.display = 'inline-flex';
+      }
+
+      // Low stock
+      const stockBadge = document.getElementById('kpi-stock-badge');
+      if (stockBadge && d.lowStock?.value > 0) {
+        const sEl = document.getElementById('stock-count');
+        if (sEl) sEl.textContent = d.lowStock.value;
+        stockBadge.style.display = 'inline-flex';
+      }
+
+    } catch (err) {
+      console.warn('KPI load failed:', err.message);
+    }
+  }
+
+  // ── Load Quick Stats ────────────────────────────────────────────────
+  async function loadQuickStats() {
+    try {
+      const res = await window.api.get('/api/dashboard/quick-stats');
+      const d = res.data;
+      const qn = document.getElementById('qs-notifs');
+      const qt = document.getElementById('qs-today-tasks');
+      const qi = document.getElementById('qs-overdue-inv');
+      if (qn) qn.textContent = d.unreadNotifs ?? '0';
+      if (qt) qt.textContent = d.tasksDueToday ?? '0';
+      if (qi) qi.textContent = d.invoicesOverdue ?? '0';
+    } catch {}
+  }
+
+  // ── Load Charts ──────────────────────────────────────────────────────
+  async function loadCharts() {
+    try {
+      const res = await window.api.get('/api/dashboard/charts');
+      const d = res.data;
+
+      // Revenue Chart
+      const revenueCanvas = document.getElementById('revenueChart');
+      if (revenueCanvas && d.revenueChart) {
+        document.getElementById('revenue-loading')?.classList.add('hidden');
+        new Chart(revenueCanvas, {
+          type: 'line',
+          data: {
+            labels: d.revenueChart.labels,
+            datasets: [
+              {
+                label: 'Revenue',
+                data: d.revenueChart.revenue,
+                borderColor: '#6366f1',
+                backgroundColor: 'rgba(99,102,241,0.08)',
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: '#6366f1',
+                pointRadius: 4,
+              },
+              {
+                label: 'Expenses',
+                data: d.revenueChart.expenses,
+                borderColor: '#fb7185',
+                backgroundColor: 'rgba(251,113,133,0.06)',
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: '#fb7185',
+                pointRadius: 4,
+              },
+              {
+                label: 'Profit',
+                data: d.revenueChart.profit,
+                borderColor: '#2dd4bf',
+                backgroundColor: 'rgba(45,212,191,0.06)',
+                fill: false,
+                tension: 0.4,
+                pointBackgroundColor: '#2dd4bf',
+                pointRadius: 4,
+                borderDash: [4, 3],
+              },
+            ],
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: { callback: v => '$' + (v >= 1000 ? (v/1000).toFixed(0)+'k' : v) },
+                grid: { color: gridColor },
+              },
+              x: { grid: { display: false } },
+            },
+          },
+        });
+      }
+
+      // Project Status Donut
+      const projectStatusCanvas = document.getElementById('projectStatusChart');
+      if (projectStatusCanvas && d.projectStatusChart) {
+        document.getElementById('projectStatus-loading')?.classList.add('hidden');
+        new Chart(projectStatusCanvas, {
+          type: 'doughnut',
+          data: {
+            labels: d.projectStatusChart.labels,
+            datasets: [{ data: d.projectStatusChart.data, backgroundColor: PALETTE, borderWidth: 2, borderColor: isDark ? '#0f172a' : '#ffffff' }],
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            cutout: '70%',
+            plugins: { legend: { display: false } },
+          },
+        });
+        buildLegend('projectStatus-legend', d.projectStatusChart.labels, PALETTE);
+      }
+
+      // Department Bar Chart
+      const deptCanvas = document.getElementById('deptChart');
+      if (deptCanvas && d.deptChart) {
+        document.getElementById('dept-loading')?.classList.add('hidden');
+        new Chart(deptCanvas, {
+          type: 'bar',
+          data: {
+            labels: d.deptChart.labels,
+            datasets: [{
+              label: 'Employees',
+              data: d.deptChart.data,
+              backgroundColor: PALETTE.map(c => c + 'bb'),
+              borderRadius: 6,
+            }],
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { beginAtZero: true, grid: { color: gridColor }, ticks: { precision: 0 } },
+              y: { grid: { display: false } },
+            },
+          },
+        });
+      }
+
+      // Attendance Stacked Bar Chart
+      const attendanceCanvas = document.getElementById('attendanceChart');
+      if (attendanceCanvas && d.attendanceChart) {
+        document.getElementById('attendance-loading')?.classList.add('hidden');
+        new Chart(attendanceCanvas, {
+          type: 'bar',
+          data: {
+            labels: d.attendanceChart.labels,
+            datasets: [
+              { label: 'Present', data: d.attendanceChart.present, backgroundColor: '#22c55e', borderRadius: { topLeft: 0, topRight: 0 } },
+              { label: 'Late',    data: d.attendanceChart.late,    backgroundColor: '#f97316' },
+              { label: 'Absent',  data: d.attendanceChart.absent,  backgroundColor: '#ef4444', borderRadius: { topLeft: 6, topRight: 6 } },
+            ],
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { stacked: true, grid: { display: false } },
+              y: { stacked: true, beginAtZero: true, grid: { color: gridColor }, ticks: { precision: 0 } },
+            },
+          },
+        });
+      }
+
+      // Expense Category Donut
+      const expCatCanvas = document.getElementById('expenseCatChart');
+      if (expCatCanvas && d.expenseCategoryChart) {
+        document.getElementById('expCat-loading')?.classList.add('hidden');
+        new Chart(expCatCanvas, {
+          type: 'doughnut',
+          data: {
+            labels: d.expenseCategoryChart.labels,
+            datasets: [{ data: d.expenseCategoryChart.data, backgroundColor: PALETTE, borderWidth: 2, borderColor: isDark ? '#0f172a' : '#ffffff' }],
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            cutout: '65%',
+            plugins: { legend: { display: false } },
+          },
+        });
+        buildLegend('expCat-legend', d.expenseCategoryChart.labels, PALETTE);
+      }
+
+    } catch (err) {
+      console.warn('Chart load failed:', err.message);
+      ['revenue-loading','projectStatus-loading','dept-loading','attendance-loading','expCat-loading'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = '<span class="text-muted small">No data</span>';
+      });
+    }
+  }
+
+  // ── Activity Feed ────────────────────────────────────────────────────
+  async function loadActivity() {
+    const feed = document.getElementById('activity-feed');
+    if (!feed) return;
+    try {
+      const res = await window.api.get('/api/dashboard/recent-activity?limit=10');
+      const items = res.data?.feed || [];
+
+      if (!items.length) {
+        feed.innerHTML = `<div class="text-center py-4 text-muted small">
+          <i class="bi bi-inbox fs-3 d-block mb-2"></i>No recent activity
+        </div>`;
+        return;
+      }
+
+      feed.innerHTML = items.map(item => `
+        <div class="activity-item">
+          <div class="activity-icon ${item.color}"><i class="bi ${item.icon}"></i></div>
+          <div class="activity-body">
+            <p class="activity-text">${item.text}</p>
+            <span class="activity-time"><i class="bi bi-clock me-1"></i>${timeAgo(item.time)}</span>
+          </div>
+        </div>`).join('');
+    } catch {
+      feed.innerHTML = `<div class="text-center py-4 text-muted small">Could not load activity.</div>`;
+    }
+  }
+
+  // ── Upcoming Deadlines ───────────────────────────────────────────────
+  async function loadDeadlines() {
+    const list = document.getElementById('deadline-list');
+    if (!list) return;
+    try {
+      const res = await window.api.get('/api/dashboard/upcoming-deadlines');
+      const tasks = res.data?.tasks || [];
+      const projects = res.data?.projects || [];
+      const all = [
+        ...tasks.map(t => ({ name: t.title, date: t.dueDate, priority: t.priority || 'medium', type: 'task' })),
+        ...projects.map(p => ({ name: p.name, date: p.endDate, priority: 'high', type: 'project' })),
+      ].sort((a, b) => new Date(a.date) - new Date(b.date));
+
+      if (!all.length) {
+        list.innerHTML = `<div class="text-center py-4 text-muted small">
+          <i class="bi bi-check2-circle fs-3 d-block mb-2 text-success"></i>No deadlines in next 7 days
+        </div>`;
+        return;
+      }
+
+      list.innerHTML = all.map(item => {
+        const days = daysUntil(item.date);
+        const urgent = days <= 1;
+        return `
+          <div class="deadline-item">
+            <div class="deadline-priority ${item.priority}"></div>
+            <span class="deadline-name" title="${item.name}">${item.name}</span>
+            <span class="deadline-date ${urgent ? 'urgent' : ''}">
+              ${days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : `${days}d`}
+            </span>
+          </div>`;
+      }).join('');
+    } catch {
+      list.innerHTML = `<div class="text-center py-4 text-muted small">Could not load deadlines.</div>`;
+    }
+  }
+
+  // ── AI Task Suggestions ──────────────────────────────────────────────
+  async function loadAITaskSuggestions() {
+    const container = document.getElementById('ai-task-suggestions');
+    if (!container) return;
+
+    try {
+      const res = await window.api.get('/api/ai/task-suggestions');
+      if (res.success && res.data.suggestions) {
+        container.innerHTML = `<div class="ai-suggestions-content">${res.data.suggestions}</div>`;
+      } else {
+        container.innerHTML = `<p class="text-muted small">No priority suggestions available right now.</p>`;
+      }
+    } catch (err) {
+      container.innerHTML = `<p class="text-muted small text-danger">Failed to load task priorities: ${err.message || 'Gemini API not configured.'}</p>`;
+    }
+  }
+
+  // ── Greeting ─────────────────────────────────────────────────────────
+  function setGreeting() {
+    const h = new Date().getHours();
+    const greeting = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+    const user = window.auth?.getUser();
+    const name = user?.fullName?.split(' ')[0] || '';
+    const greetEl = document.getElementById('dash-greeting');
+    if (greetEl) greetEl.textContent = `${greeting}${name ? ', ' + name : ''}! Here's your business overview.`;
+  }
+
+  // ── Refresh Button ───────────────────────────────────────────────────
+  document.getElementById('refresh-dash-btn')?.addEventListener('click', () => {
+    loadKPIs();
+    loadQuickStats();
+    loadActivity();
+    loadDeadlines();
+    loadAITaskSuggestions();
+  });
+
+  document.getElementById('refresh-ai-tasks-btn')?.addEventListener('click', () => {
+    const container = document.getElementById('ai-task-suggestions');
+    if (container) {
+      container.innerHTML = `
+        <div class="d-flex align-items-center justify-content-center py-4 text-muted" id="ai-tasks-loading">
+          <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+          <span class="small">Recalculating priorities...</span>
+        </div>`;
+    }
+    loadAITaskSuggestions();
+  });
+
+  // ── AI Summary Button ────────────────────────────────────────────────
+  document.getElementById('dash-ai-btn')?.addEventListener('click', () => {
+    document.getElementById('ai-summary-btn')?.click();
+  });
+
+  // ── Initialize ───────────────────────────────────────────────────────
+  setGreeting();
+  loadKPIs();
+  loadQuickStats();
+  loadCharts();
+  loadActivity();
+  loadDeadlines();
+  loadAITaskSuggestions();
+
+})();
+</script>

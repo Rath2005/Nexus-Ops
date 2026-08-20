@@ -1,0 +1,263 @@
+/**
+ * @file topbar.css
+ * @description Redesigned topbar — clean horizontal strip with pill-shaped
+ *              action buttons and a refined user menu trigger.
+ */
+
+/* ── Topbar Shell ────────────────────────────────────────────────────────── */
+.topbar {
+  height: var(--topbar-height);
+  position: fixed;
+  top: 0;
+  left: var(--sidebar-width);
+  right: 0;
+  background: rgba(10, 13, 20, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  z-index: 90;
+  transition: var(--transition-smooth);
+  gap: 16px;
+}
+
+/* ── Page Title & Breadcrumb ─────────────────────────────────────────────── */
+.topbar-toggler {
+  background: none;
+  border: none;
+  color: #64748b;
+  font-size: 20px;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  line-height: 1;
+}
+.topbar-toggler:hover { color: #e2e8f0; background: rgba(255,255,255,0.06); }
+
+.topbar-title {
+  flex: 1;
+}
+
+.topbar-title h6 {
+  font-size: 15px;
+  font-weight: 700;
+  color: #e2e8f0;
+  margin-bottom: 1px;
+  font-family: var(--font-heading);
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.breadcrumb-item {
+  font-size: 11.5px;
+  color: #475569;
+}
+
+.breadcrumb-item a {
+  color: #6366f1;
+  text-decoration: none;
+}
+
+.breadcrumb-item + .breadcrumb-item::before {
+  content: '/';
+  color: #334155;
+  margin-right: 6px;
+}
+
+/* ── Action Group ────────────────────────────────────────────────────────── */
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Icon action buttons */
+.icon-btn {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  color: #64748b;
+  font-size: 16px;
+  cursor: pointer;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.icon-btn:hover {
+  background: rgba(99, 102, 241, 0.12);
+  border-color: rgba(99, 102, 241, 0.2);
+  color: #818cf8;
+  transform: translateY(-1px);
+}
+
+/* Notification badge dot */
+.badge-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  background: #ef4444;
+  border-radius: 50%;
+  border: 2px solid #0a0d14;
+}
+
+/* ── Search Overlay ──────────────────────────────────────────────────────── */
+.topbar-search {
+  position: relative;
+}
+
+.search-overlay {
+  display: none;
+  position: fixed;
+  top: var(--topbar-height);
+  left: var(--sidebar-width);
+  right: 0;
+  background: rgba(10, 13, 20, 0.97);
+  border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+  padding: 16px 28px;
+  z-index: 200;
+  backdrop-filter: blur(20px);
+}
+
+.search-overlay.open {
+  display: block;
+  animation: slideDown 0.15s ease;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.search-overlay input {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(99, 102, 241, 0.25);
+  border-radius: 10px;
+  padding: 10px 16px;
+  color: #f1f5f9;
+  font-size: 14px;
+  outline: none;
+  font-family: var(--font-body);
+}
+
+.search-overlay input::placeholder { color: #475569; }
+.search-overlay input:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,0.15); }
+
+.search-results {
+  list-style: none;
+  max-height: 320px;
+  overflow-y: auto;
+  margin-top: 8px;
+}
+
+/* ── User Menu Button ────────────────────────────────────────────────────── */
+.user-menu-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 5px 12px 5px 5px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: #94a3b8;
+}
+
+.user-menu-btn:hover,
+.user-menu-btn[aria-expanded="true"] {
+  background: rgba(99, 102, 241, 0.1);
+  border-color: rgba(99, 102, 241, 0.25);
+  color: #e2e8f0;
+}
+
+.user-avatar-sm {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  object-fit: cover;
+  border: 1px solid rgba(99, 102, 241, 0.3);
+}
+
+.user-display-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.user-menu-btn .bi-chevron-down {
+  font-size: 11px;
+  color: #475569;
+  transition: transform 0.2s ease;
+}
+.user-menu-btn[aria-expanded="true"] .bi-chevron-down {
+  transform: rotate(180deg);
+}
+
+/* ── User Dropdown Menu ──────────────────────────────────────────────────── */
+.user-dropdown {
+  background: #0d1117;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 8px;
+  min-width: 220px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+  margin-top: 6px;
+}
+
+.user-dropdown .dropdown-header {
+  padding: 8px 8px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  margin-bottom: 6px;
+}
+
+.user-dropdown .dropdown-item {
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  transition: all 0.15s ease;
+}
+
+.user-dropdown .dropdown-item:hover {
+  background: rgba(99, 102, 241, 0.1);
+  color: #e2e8f0;
+}
+
+.user-dropdown .dropdown-item.text-danger:hover {
+  background: rgba(239, 68, 68, 0.1);
+  color: #f87171;
+}
+
+.user-dropdown .dropdown-divider {
+  border-color: rgba(255, 255, 255, 0.05);
+  margin: 6px 0;
+}
+
+/* ── Notification badge in topbar ────────────────────────────────────────── */
+.topbar-search .icon-btn i,
+.icon-btn i {
+  line-height: 1;
+}

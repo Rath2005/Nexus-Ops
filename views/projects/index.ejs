@@ -1,0 +1,361 @@
+<!-- views/projects/index.ejs - Kanban + List view -->
+<link rel="stylesheet" href="/css/pages/modules.css">
+
+<div class="page-header mb-4">
+  <div>
+    <h4><i class="bi bi-kanban me-2"></i>Projects & Tasks</h4>
+    <p class="page-subtitle">Track all your projects and team tasks</p>
+  </div>
+  <div class="page-actions">
+    <div class="btn-group btn-group-sm" id="view-toggle">
+      <button class="btn btn-outline-secondary active" data-view="kanban"><i class="bi bi-kanban me-1"></i>Kanban</button>
+      <button class="btn btn-outline-secondary" data-view="list"><i class="bi bi-list-ul me-1"></i>List</button>
+    </div>
+    <select class="form-select form-select-sm" id="project-filter" style="width:auto;">
+      <option value="">All Projects</option>
+    </select>
+    <% if (locals.user && ['super_admin', 'company_admin', 'project_manager'].includes(user.role)) { %>
+    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addProjectModal">
+      <i class="bi bi-plus-lg me-1"></i>New Project
+    </button>
+    <% } %>
+    <% if (locals.user && ['super_admin', 'company_admin', 'project_manager', 'team_lead'].includes(user.role)) { %>
+    <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addTaskModal">
+      <i class="bi bi-plus-lg me-1"></i>Add Task
+    </button>
+    <% } %>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="module-stats-row mb-4">
+  <div class="mod-stat"><span class="mod-stat-val" id="ps-total">—</span><span class="mod-stat-label">Total Projects</span></div>
+  <div class="mod-stat"><span class="mod-stat-val text-primary" id="ps-active">—</span><span class="mod-stat-label">Active</span></div>
+  <div class="mod-stat"><span class="mod-stat-val text-success" id="ps-completed">—</span><span class="mod-stat-label">Completed</span></div>
+  <div class="mod-stat"><span class="mod-stat-val text-danger" id="ps-overdue">—</span><span class="mod-stat-label">Overdue</span></div>
+</div>
+
+<!-- Kanban View -->
+<div id="kanban-view">
+  <div class="kanban-board" id="kanban-board">
+    <div class="text-center py-5" id="kanban-loading" style="width:100%">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p class="mt-3 text-muted">Loading tasks...</p>
+    </div>
+  </div>
+</div>
+
+<!-- List View -->
+<div id="list-view" style="display:none;">
+  <div class="data-table-wrap">
+    <table class="data-table" id="project-table">
+      <thead>
+        <tr>
+          <th>Project</th>
+          <th>Status</th>
+          <th>Manager</th>
+          <th>Start Date</th>
+          <th>Due Date</th>
+          <th>Progress</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="project-tbody">
+        <tr><td colspan="7" class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary" role="status"></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Add Project Modal -->
+<div class="modal fade" id="addProjectModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content glass-card border-0">
+      <div class="modal-header border-0">
+        <h5 class="modal-title"><i class="bi bi-kanban me-2 text-primary"></i>Create New Project</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div id="proj-alert" class="alert d-none"></div>
+        <form id="add-project-form" novalidate>
+          <div class="row g-3">
+            <div class="col-12"><label class="form-label">Project Name *</label><input type="text" name="name" class="form-control" required></div>
+            <div class="col-12"><label class="form-label">Description</label><textarea name="description" class="form-control" rows="3"></textarea></div>
+            <div class="col-md-6"><label class="form-label">Status</label>
+              <select name="status" class="form-select">
+                <option value="planning">Planning</option>
+                <option value="active" selected>Active</option>
+                <option value="on_hold">On Hold</option>
+              </select>
+            </div>
+            <div class="col-md-6"><label class="form-label">Priority</label>
+              <select name="priority" class="form-select">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+                <option value="urgent">Urgent</option>
+              </select>
+            </div>
+            <div class="col-md-6"><label class="form-label">Start Date</label><input type="date" name="startDate" class="form-control"></div>
+            <div class="col-md-6"><label class="form-label">End Date</label><input type="date" name="endDate" class="form-control"></div>
+            <div class="col-md-6"><label class="form-label">Budget ($)</label><input type="number" name="budget" class="form-control" placeholder="0"></div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer border-0">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" id="save-project-btn">
+          <span class="btn-text">Create Project</span>
+          <span class="spinner-border spinner-border-sm d-none"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Task Modal -->
+<div class="modal fade" id="addTaskModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content glass-card border-0">
+      <div class="modal-header border-0">
+        <h5 class="modal-title"><i class="bi bi-plus-square me-2 text-success"></i>Add Task</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div id="task-alert" class="alert d-none"></div>
+        <form id="add-task-form" novalidate>
+          <div class="mb-3"><label class="form-label">Task Title *</label><input type="text" name="title" class="form-control" required></div>
+          <div class="mb-3"><label class="form-label">Description</label><textarea name="description" class="form-control" rows="2"></textarea></div>
+          <div class="row g-3">
+            <div class="col-6"><label class="form-label">Project</label>
+              <select name="project" class="form-select" id="task-project-select"><option value="">No Project</option></select>
+            </div>
+            <div class="col-6"><label class="form-label">Priority</label>
+              <select name="priority" class="form-select">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+                <option value="urgent">Urgent</option>
+              </select>
+            </div>
+            <div class="col-6"><label class="form-label">Due Date</label><input type="date" name="dueDate" class="form-control"></div>
+            <div class="col-6"><label class="form-label">Status</label>
+              <select name="status" class="form-select">
+                <option value="todo" selected>To Do</option>
+                <option value="in_progress">In Progress</option>
+                <option value="review">Review</option>
+                <option value="done">Done</option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer border-0">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" id="save-task-btn">Add Task</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+  const STATUSES = [
+    { key: 'todo',        label: 'To Do',       color: '#94a3b8' },
+    { key: 'in_progress', label: 'In Progress',  color: '#6366f1' },
+    { key: 'review',      label: 'In Review',    color: '#f97316' },
+    { key: 'done',        label: 'Done',         color: '#22c55e' },
+  ];
+  let projects = [];
+
+  // ── Load Stats ────────────────────────────────────────────────────────
+  async function loadStats() {
+    try {
+      const res = await window.api.get('/api/projects/stats');
+      const d = res.data;
+      document.getElementById('ps-total').textContent     = d.total || 0;
+      document.getElementById('ps-active').textContent    = d.active || 0;
+      document.getElementById('ps-completed').textContent = d.completed || 0;
+      document.getElementById('ps-overdue').textContent   = d.overdue || 0;
+    } catch {}
+  }
+
+  // ── Load Projects (for selects) ───────────────────────────────────────
+  async function loadProjects() {
+    try {
+      const res = await window.api.get('/api/projects?limit=50');
+      projects = res.data || [];
+      const selects = document.querySelectorAll('#project-filter, #task-project-select');
+      selects.forEach(sel => {
+        const existing = sel.options[0].text;
+        sel.innerHTML = `<option value="">${existing}</option>` +
+          projects.map(p => `<option value="${p._id}">${p.name}</option>`).join('');
+      });
+      renderProjectList(projects);
+    } catch {}
+  }
+
+  // ── Load Kanban ───────────────────────────────────────────────────────
+  async function loadKanban(projectId = '') {
+    const board = document.getElementById('kanban-board');
+    board.innerHTML = `<div class="text-center py-5" style="width:100%"><div class="spinner-border text-primary" role="status"></div></div>`;
+    try {
+      const url = projectId ? `/api/tasks?project=${projectId}&limit=100` : '/api/tasks?limit=100';
+      const res  = await window.api.get(url);
+      const tasks = res.data || [];
+
+      const grouped = {};
+      STATUSES.forEach(s => { grouped[s.key] = []; });
+      tasks.forEach(t => {
+        if (grouped[t.status]) grouped[t.status].push(t);
+        else grouped['todo'].push(t);
+      });
+
+      const curUser = window.auth?.getUser() || {};
+      const canAddTask = ['super_admin', 'company_admin', 'project_manager', 'team_lead'].includes(curUser.role);
+
+      board.innerHTML = STATUSES.map(s => {
+        const cols = grouped[s.key] || [];
+        const addBtnHtml = canAddTask ? `<button class="kanban-add-btn" data-status="${s.key}"><i class="bi bi-plus me-1"></i>Add task</button>` : '';
+        return `
+          <div class="kanban-col" data-status="${s.key}">
+            <div class="kanban-col-header">
+              <span class="kanban-col-title" style="color:${s.color}">${s.label}</span>
+              <span class="kanban-col-count">${cols.length}</span>
+            </div>
+            <div class="kanban-cards" id="col-${s.key}">
+              ${cols.map(t => kanbanCard(t)).join('')}
+            </div>
+            ${addBtnHtml}
+          </div>`;
+      }).join('');
+
+      // Quick add from column
+      board.querySelectorAll('.kanban-add-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const modal = new bootstrap.Modal(document.getElementById('addTaskModal'));
+          document.querySelector('#add-task-form [name=status]').value = btn.dataset.status;
+          modal.show();
+        });
+      });
+      // Click task for detail
+      board.querySelectorAll('.kanban-card').forEach(card => {
+        card.addEventListener('click', () => {/* future: open task detail */ });
+      });
+    } catch {
+      board.innerHTML = `<div class="empty-state" style="width:100%"><i class="bi bi-kanban"></i><h6>Could not load tasks</h6></div>`;
+    }
+  }
+
+  function kanbanCard(t) {
+    const due = t.dueDate ? new Date(t.dueDate) : null;
+    const overdue = due && due < new Date() && t.status !== 'done';
+    const dueText = due ? due.toLocaleDateString('en-US', { month:'short', day:'numeric' }) : '';
+    const avatar = t.assignee?.avatar?.url || (t.assignee ? `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(t.assignee.fullName||'U')}` : '');
+    return `
+      <div class="kanban-card" data-id="${t._id}">
+        <div class="d-flex align-items-start gap-2 mb-1">
+          <div class="priority-dot ${t.priority}" style="margin-top:5px;"></div>
+          <p class="kanban-card-title">${t.title}</p>
+        </div>
+        <div class="kanban-card-meta">
+          ${avatar ? `<img src="${avatar}" style="width:22px;height:22px;border-radius:50%;object-fit:cover;" title="${t.assignee?.fullName}" onerror="this.style.display='none'">` : '<span></span>'}
+          ${dueText ? `<span class="kanban-card-due ${overdue ? 'overdue' : ''}"><i class="bi bi-calendar3 me-1"></i>${dueText}</span>` : ''}
+        </div>
+      </div>`;
+  }
+
+  // ── Render Project List ───────────────────────────────────────────────
+  function renderProjectList(data) {
+    const tbody = document.getElementById('project-tbody');
+    if (!data.length) {
+      tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state py-5"><i class="bi bi-kanban"></i><h6>No projects found</h6></div></td></tr>`;
+      return;
+    }
+    const statusColor = { planning:'warning', active:'primary', in_progress:'primary', on_hold:'secondary', completed:'success', cancelled:'danger' };
+    tbody.innerHTML = data.map(p => `
+      <tr>
+        <td class="fw-medium"><i class="bi bi-kanban me-2 text-primary"></i>${p.name}</td>
+        <td><span class="status-badge ${p.status}">${p.status?.replace(/_/g,' ')}</span></td>
+        <td>${p.manager?.fullName || '—'}</td>
+        <td>${p.startDate ? new Date(p.startDate).toLocaleDateString() : '—'}</td>
+        <td>${p.endDate ? new Date(p.endDate).toLocaleDateString() : '—'}</td>
+        <td>
+          <div class="d-flex align-items-center gap-2">
+            <div style="flex:1;height:6px;background:var(--border-color);border-radius:3px;">
+              <div style="width:${p.progress||0}%;height:100%;background:var(--primary-500);border-radius:3px;"></div>
+            </div>
+            <span class="text-muted small">${p.progress||0}%</span>
+          </div>
+        </td>
+        <td>
+          <button class="btn btn-sm btn-outline-primary me-1" onclick="viewProject('${p._id}')"><i class="bi bi-eye"></i></button>
+          <button class="btn btn-sm btn-outline-danger" onclick="deleteProject('${p._id}')"><i class="bi bi-trash"></i></button>
+        </td>
+      </tr>`).join('');
+  }
+
+  // ── View Toggle ───────────────────────────────────────────────────────
+  document.querySelectorAll('#view-toggle button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#view-toggle button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const v = btn.dataset.view;
+      document.getElementById('kanban-view').style.display = v === 'kanban' ? 'block' : 'none';
+      document.getElementById('list-view').style.display   = v === 'list'   ? 'block' : 'none';
+    });
+  });
+
+  // ── Project Filter ────────────────────────────────────────────────────
+  document.getElementById('project-filter')?.addEventListener('change', (e) => {
+    loadKanban(e.target.value);
+  });
+
+  // ── Save Project ──────────────────────────────────────────────────────
+  document.getElementById('save-project-btn')?.addEventListener('click', async () => {
+    const form = document.getElementById('add-project-form');
+    if (!form.checkValidity()) { form.classList.add('was-validated'); return; }
+    const btn = document.getElementById('save-project-btn');
+    btn.querySelector('.btn-text').classList.add('d-none');
+    btn.querySelector('.spinner-border').classList.remove('d-none');
+    btn.disabled = true;
+    const fd = new FormData(form);
+    const payload = Object.fromEntries(fd.entries());
+    try {
+      await window.api.post('/api/projects', payload);
+      bootstrap.Modal.getInstance(document.getElementById('addProjectModal'))?.hide();
+      form.reset(); loadProjects(); loadStats(); loadKanban();
+    } catch (err) {
+      const a = document.getElementById('proj-alert');
+      a.textContent = err.message; a.className = 'alert alert-danger'; a.classList.remove('d-none');
+    } finally {
+      btn.querySelector('.btn-text').classList.remove('d-none');
+      btn.querySelector('.spinner-border').classList.add('d-none');
+      btn.disabled = false;
+    }
+  });
+
+  // ── Save Task ─────────────────────────────────────────────────────────
+  document.getElementById('save-task-btn')?.addEventListener('click', async () => {
+    const form = document.getElementById('add-task-form');
+    if (!form.checkValidity()) { form.classList.add('was-validated'); return; }
+    const fd = new FormData(form);
+    const payload = Object.fromEntries(fd.entries());
+    if (!payload.project) delete payload.project;
+    try {
+      await window.api.post('/api/tasks', payload);
+      bootstrap.Modal.getInstance(document.getElementById('addTaskModal'))?.hide();
+      form.reset(); loadKanban(document.getElementById('project-filter').value);
+    } catch (err) {
+      const a = document.getElementById('task-alert');
+      a.textContent = err.message; a.className = 'alert alert-danger'; a.classList.remove('d-none');
+    }
+  });
+
+  // ── Init ──────────────────────────────────────────────────────────────
+  loadStats();
+  loadProjects();
+  loadKanban();
+})();
+</script>

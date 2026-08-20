@@ -1,0 +1,317 @@
+<!-- views/finance/index.ejs -->
+<link rel="stylesheet" href="/css/pages/modules.css">
+
+<div class="page-header mb-4">
+  <div>
+    <h4><i class="bi bi-wallet2 me-2"></i>Finance</h4>
+    <p class="page-subtitle">Invoices, expenses, and financial reports</p>
+  </div>
+  <div class="page-actions">
+    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addInvoiceModal">
+      <i class="bi bi-receipt me-1"></i>New Invoice
+    </button>
+    <button class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#addExpenseModal">
+      <i class="bi bi-plus me-1"></i>Log Expense
+    </button>
+  </div>
+</div>
+
+<!-- Financial KPIs -->
+<div class="row g-3 mb-4" id="finance-kpis">
+  <div class="col-md-3">
+    <div class="kpi-card"><div class="kpi-icon green"><i class="bi bi-currency-dollar"></i></div>
+      <div class="kpi-body"><div class="kpi-value" id="f-revenue">—</div><div class="kpi-label">Total Revenue</div></div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="kpi-card"><div class="kpi-icon rose"><i class="bi bi-graph-down-arrow"></i></div>
+      <div class="kpi-body"><div class="kpi-value" id="f-expenses">—</div><div class="kpi-label">Total Expenses</div></div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="kpi-card"><div class="kpi-icon teal"><i class="bi bi-graph-up-arrow"></i></div>
+      <div class="kpi-body"><div class="kpi-value" id="f-profit">—</div><div class="kpi-label">Net Profit</div></div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="kpi-card"><div class="kpi-icon amber"><i class="bi bi-clock-history"></i></div>
+      <div class="kpi-body"><div class="kpi-value text-warning" id="f-unpaid">—</div><div class="kpi-label">Unpaid Invoices</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Tabs -->
+<ul class="nav nav-tabs mb-4" id="finance-tabs">
+  <li class="nav-item"><a class="nav-link active" data-tab="invoices" href="#">Invoices</a></li>
+  <li class="nav-item"><a class="nav-link" data-tab="expenses" href="#">Expenses</a></li>
+  <li class="nav-item"><a class="nav-link" data-tab="budgets" href="#">Budgets</a></li>
+</ul>
+
+<!-- Invoices Tab -->
+<div id="tab-invoices">
+  <div class="d-flex gap-2 mb-3 align-items-center">
+    <div class="input-group search-bar"><span class="input-group-text"><i class="bi bi-search"></i></span><input type="text" class="form-control" id="inv-search" placeholder="Search invoice #, client..."></div>
+    <select class="form-select form-select-sm" id="inv-status-filter" style="width:auto;">
+      <option value="">All Status</option>
+      <option value="draft">Draft</option>
+      <option value="sent">Sent</option>
+      <option value="paid">Paid</option>
+      <option value="overdue">Overdue</option>
+    </select>
+  </div>
+  <div class="data-table-wrap">
+    <table class="data-table">
+      <thead><tr>
+        <th>Invoice #</th><th>Client</th><th>Amount</th><th>Status</th><th>Due Date</th><th>Actions</th>
+      </tr></thead>
+      <tbody id="invoice-tbody">
+        <tr><td colspan="6" class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary" role="status"></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div id="inv-pagination" class="mt-3 d-flex justify-content-end"></div>
+</div>
+
+<!-- Expenses Tab -->
+<div id="tab-expenses" style="display:none;">
+  <div class="data-table-wrap">
+    <table class="data-table">
+      <thead><tr>
+        <th>Description</th><th>Category</th><th>Amount</th><th>Submitted By</th><th>Date</th><th>Status</th><th>Actions</th>
+      </tr></thead>
+      <tbody id="expense-tbody">
+        <tr><td colspan="7" class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary" role="status"></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Budgets Tab -->
+<div id="tab-budgets" style="display:none;">
+  <div class="row g-3" id="budgets-grid">
+    <div class="col-12 text-center py-4"><div class="spinner-border spinner-border-sm text-primary" role="status"></div></div>
+  </div>
+</div>
+
+<!-- Add Invoice Modal -->
+<div class="modal fade" id="addInvoiceModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content glass-card border-0">
+      <div class="modal-header border-0">
+        <h5 class="modal-title"><i class="bi bi-receipt me-2 text-primary"></i>Create Invoice</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="add-invoice-form" novalidate>
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Client Name *</label><input type="text" name="client.name" class="form-control" required></div>
+            <div class="col-md-6"><label class="form-label">Client Email</label><input type="email" name="client.email" class="form-control"></div>
+            <div class="col-md-6"><label class="form-label">Issue Date</label><input type="date" name="issueDate" class="form-control" value="<%= new Date().toISOString().split('T')[0] %>"></div>
+            <div class="col-md-6"><label class="form-label">Due Date</label><input type="date" name="dueDate" class="form-control"></div>
+            <div class="col-md-4"><label class="form-label">Subtotal ($) *</label><input type="number" name="subtotal" class="form-control" required placeholder="0.00" step="0.01"></div>
+            <div class="col-md-4"><label class="form-label">Tax (%)</label><input type="number" name="taxRate" class="form-control" placeholder="0" step="0.1"></div>
+            <div class="col-md-4"><label class="form-label">Discount ($)</label><input type="number" name="discount" class="form-control" placeholder="0" step="0.01"></div>
+            <div class="col-12"><label class="form-label">Notes</label><textarea name="notes" class="form-control" rows="2"></textarea></div>
+            <div class="col-md-6"><label class="form-label">Status</label>
+              <select name="status" class="form-select"><option value="draft">Draft</option><option value="sent">Send Now</option></select>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer border-0">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" id="save-invoice-btn">Create Invoice</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Expense Modal -->
+<div class="modal fade" id="addExpenseModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content glass-card border-0">
+      <div class="modal-header border-0">
+        <h5 class="modal-title"><i class="bi bi-receipt-cutoff me-2 text-warning"></i>Log Expense</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="add-expense-form" novalidate>
+          <div class="mb-3"><label class="form-label">Description *</label><input type="text" name="description" class="form-control" required></div>
+          <div class="row g-3">
+            <div class="col-6"><label class="form-label">Amount ($) *</label><input type="number" name="amount" class="form-control" required step="0.01"></div>
+            <div class="col-6"><label class="form-label">Date</label><input type="date" name="date" class="form-control" value="<%= new Date().toISOString().split('T')[0] %>"></div>
+            <div class="col-6"><label class="form-label">Category</label>
+              <select name="category" class="form-select">
+                <option>Travel</option><option>Software</option><option>Hardware</option><option>Marketing</option>
+                <option>Operations</option><option>Utilities</option><option>Training</option><option>Other</option>
+              </select>
+            </div>
+            <div class="col-6"><label class="form-label">Receipt #</label><input type="text" name="receiptNumber" class="form-control"></div>
+          </div>
+          <div class="mt-3"><label class="form-label">Notes</label><textarea name="notes" class="form-control" rows="2"></textarea></div>
+        </form>
+      </div>
+      <div class="modal-footer border-0">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-warning" id="save-expense-btn">Submit Expense</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+  const fmt = n => new Intl.NumberFormat('en-US', { style:'currency', currency:'USD', maximumFractionDigits:0 }).format(n||0);
+
+  // ── Load Summary ──────────────────────────────────────────────────────
+  async function loadSummary() {
+    try {
+      const res = await window.api.get('/api/finance/summary');
+      const d = res.data;
+      document.getElementById('f-revenue').textContent  = fmt(d.totalRevenue);
+      document.getElementById('f-expenses').textContent = fmt(d.totalExpenses);
+      document.getElementById('f-profit').textContent   = fmt(d.netProfit);
+      document.getElementById('f-unpaid').textContent   = d.unpaidInvoices || 0;
+    } catch {}
+  }
+
+  // ── Load Invoices ─────────────────────────────────────────────────────
+  async function loadInvoices(page = 1) {
+    const search = document.getElementById('inv-search').value;
+    const status = document.getElementById('inv-status-filter').value;
+    const tbody  = document.getElementById('invoice-tbody');
+    try {
+      const params = new URLSearchParams({ page, limit: 15, ...(search&&{search}), ...(status&&{status}) });
+      const res = await window.api.get(`/api/finance/invoices?${params}`);
+      const invs = res.data || [];
+      if (!invs.length) { tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state py-5"><i class="bi bi-receipt"></i><h6>No invoices found</h6></div></td></tr>`; return; }
+      tbody.innerHTML = invs.map(i => `
+        <tr>
+          <td class="fw-medium"><i class="bi bi-receipt me-2 text-primary"></i>${i.invoiceNumber}</td>
+          <td>${i.client?.name || '—'}</td>
+          <td class="fw-medium">${fmt(i.totalAmount)}</td>
+          <td><span class="status-badge ${i.status}">${i.status}</span></td>
+          <td>${i.dueDate ? new Date(i.dueDate).toLocaleDateString() : '—'}</td>
+          <td>
+            ${i.status !== 'paid' ? `<button class="btn btn-xs btn-success me-1" onclick="markPaid('${i._id}')">Mark Paid</button>` : ''}
+            <button class="btn btn-xs btn-outline-danger" onclick="deleteInvoice('${i._id}')"><i class="bi bi-trash"></i></button>
+          </td>
+        </tr>`).join('');
+    } catch { tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">Could not load invoices.</td></tr>`; }
+  }
+
+  window.markPaid = async (id) => {
+    if (!confirm('Mark this invoice as paid?')) return;
+    try { await window.api.patch(`/api/finance/invoices/${id}/pay`, { paidDate: new Date() }); loadInvoices(); loadSummary(); }
+    catch (err) { alert(err.message); }
+  };
+  window.deleteInvoice = async (id) => {
+    if (!confirm('Delete this invoice?')) return;
+    try { await window.api.delete(`/api/finance/invoices/${id}`); loadInvoices(); loadSummary(); }
+    catch (err) { alert(err.message); }
+  };
+
+  // ── Load Expenses ─────────────────────────────────────────────────────
+  async function loadExpenses() {
+    const tbody = document.getElementById('expense-tbody');
+    try {
+      const res = await window.api.get('/api/finance/expenses?limit=20');
+      const exps = res.data || [];
+      if (!exps.length) { tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state py-4"><i class="bi bi-wallet2"></i><h6>No expenses logged</h6></div></td></tr>`; return; }
+      tbody.innerHTML = exps.map(e => `
+        <tr>
+          <td class="fw-medium">${e.description}</td>
+          <td><span class="badge bg-secondary-subtle text-secondary">${e.category||'Other'}</span></td>
+          <td class="fw-medium">${fmt(e.amount)}</td>
+          <td>${e.submittedBy?.fullName || '—'}</td>
+          <td>${e.date ? new Date(e.date).toLocaleDateString() : '—'}</td>
+          <td><span class="status-badge ${e.status||'pending'}">${e.status||'pending'}</span></td>
+          <td>
+            ${e.status === 'pending' ? `
+              <button class="btn btn-xs btn-success me-1" onclick="approveExpense('${e._id}','approved')">Approve</button>
+              <button class="btn btn-xs btn-outline-danger" onclick="approveExpense('${e._id}','rejected')">Reject</button>` : '—'}
+          </td>
+        </tr>`).join('');
+    } catch { tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-4">Could not load expenses.</td></tr>`; }
+  }
+
+  window.approveExpense = async (id, status) => {
+    try { await window.api.patch(`/api/finance/expenses/${id}/approve`, { status }); loadExpenses(); loadSummary(); }
+    catch (err) { alert(err.message); }
+  };
+
+  // ── Load Budgets ──────────────────────────────────────────────────────
+  async function loadBudgets() {
+    const grid = document.getElementById('budgets-grid');
+    try {
+      const res = await window.api.get('/api/finance/budgets');
+      const budgets = res.data || [];
+      if (!budgets.length) { grid.innerHTML = `<div class="col-12"><div class="empty-state py-5"><i class="bi bi-pie-chart"></i><h6>No budgets created</h6></div></div>`; return; }
+      grid.innerHTML = budgets.map(b => {
+        const pct = b.totalAllocated > 0 ? Math.min(100, Math.round((b.spent||0) / b.totalAllocated * 100)) : 0;
+        return `<div class="col-md-4">
+          <div class="chart-card">
+            <div class="chart-header"><h6 class="chart-title">${b.name||'Budget'}</h6><span class="badge bg-${b.status==='active'?'success':'secondary'}-subtle text-${b.status==='active'?'success':'secondary'}">${b.status}</span></div>
+            <div class="mt-2 mb-1 d-flex justify-content-between small text-muted"><span>Spent: <strong>${fmt(b.spent||0)}</strong></span><span>Budget: <strong>${fmt(b.totalAllocated)}</strong></span></div>
+            <div class="stock-bar"><div class="stock-fill ${pct>90?'low':pct>70?'medium':'good'}" style="width:${pct}%"></div></div>
+            <div class="text-end mt-1 small text-muted">${pct}% used</div>
+          </div>
+        </div>`;
+      }).join('');
+    } catch { grid.innerHTML = `<div class="col-12 text-center text-muted py-4">Could not load budgets.</div>`; }
+  }
+
+  // ── Tab Navigation ────────────────────────────────────────────────────
+  document.querySelectorAll('#finance-tabs .nav-link').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      document.querySelectorAll('#finance-tabs .nav-link').forEach(l => l.classList.remove('active'));
+      link.classList.add('active');
+      ['invoices','expenses','budgets'].forEach(t => document.getElementById(`tab-${t}`).style.display = 'none');
+      const tab = link.dataset.tab;
+      document.getElementById(`tab-${tab}`).style.display = 'block';
+      if (tab === 'expenses') loadExpenses();
+      if (tab === 'budgets')  loadBudgets();
+    });
+  });
+
+  // ── Search/Filter ─────────────────────────────────────────────────────
+  let st; document.getElementById('inv-search')?.addEventListener('input', () => { clearTimeout(st); st = setTimeout(() => loadInvoices(1), 400); });
+  document.getElementById('inv-status-filter')?.addEventListener('change', () => loadInvoices(1));
+
+  // ── Save Invoice ──────────────────────────────────────────────────────
+  document.getElementById('save-invoice-btn')?.addEventListener('click', async () => {
+    const form = document.getElementById('add-invoice-form');
+    if (!form.checkValidity()) { form.classList.add('was-validated'); return; }
+    const fd = new FormData(form);
+    const payload = {};
+    for (const [key, val] of fd.entries()) {
+      if (key.includes('.')) { const [a,b] = key.split('.'); payload[a] = payload[a]||{}; payload[a][b] = val; }
+      else payload[key] = val;
+    }
+    payload.totalAmount = parseFloat(payload.subtotal||0) * (1 + parseFloat(payload.taxRate||0)/100) - parseFloat(payload.discount||0);
+    try {
+      await window.api.post('/api/finance/invoices', payload);
+      bootstrap.Modal.getInstance(document.getElementById('addInvoiceModal'))?.hide();
+      form.reset(); loadInvoices(); loadSummary();
+    } catch (err) { alert(err.message); }
+  });
+
+  // ── Save Expense ──────────────────────────────────────────────────────
+  document.getElementById('save-expense-btn')?.addEventListener('click', async () => {
+    const form = document.getElementById('add-expense-form');
+    if (!form.checkValidity()) { form.classList.add('was-validated'); return; }
+    const fd = new FormData(form);
+    try {
+      await window.api.post('/api/finance/expenses', Object.fromEntries(fd.entries()));
+      bootstrap.Modal.getInstance(document.getElementById('addExpenseModal'))?.hide();
+      form.reset(); loadExpenses(); loadSummary();
+    } catch (err) { alert(err.message); }
+  });
+
+  // ── Init ──────────────────────────────────────────────────────────────
+  loadSummary();
+  loadInvoices();
+})();
+</script>

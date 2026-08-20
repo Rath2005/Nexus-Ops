@@ -1,0 +1,104 @@
+<!-- views/reports/index.ejs -->
+<link rel="stylesheet" href="/css/pages/modules.css">
+
+<div class="page-header mb-4">
+  <div>
+    <h4><i class="bi bi-file-earmark-bar-graph me-2"></i>Reports & Downloads</h4>
+    <p class="page-subtitle">Compile and download company-wide operations, projects, employee rosters, and finance data ledger reports</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Monthly Overview Card -->
+  <div class="col-md-6">
+    <div class="chart-card">
+      <div class="chart-header">
+        <div>
+          <h6 class="chart-title"><i class="bi bi-calendar3 me-2 text-primary"></i>Monthly Business Summary</h6>
+          <p class="chart-subtitle">Aggregated high-level stats of employees, projects, active tasks, and profit margins</p>
+        </div>
+      </div>
+      <div class="mt-4 d-flex gap-2">
+        <button class="btn btn-primary btn-sm flex-fill download-btn" data-url="/api/reports/monthly?format=pdf" data-filename="monthly-report.pdf">
+          <i class="bi bi-file-pdf me-1"></i>Export PDF
+        </button>
+        <button class="btn btn-outline-primary btn-sm flex-fill download-btn" data-url="/api/reports/monthly?format=excel" data-filename="monthly-report.xlsx">
+          <i class="bi bi-file-earmark-excel me-1"></i>Export Excel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Finance Ledger Card -->
+  <div class="col-md-6">
+    <div class="chart-card">
+      <div class="chart-header">
+        <div>
+          <h6 class="chart-title"><i class="bi bi-wallet2 me-2 text-success"></i>Financial Ledger Statement</h6>
+          <p class="chart-subtitle">Detailed transactions listing from paid client invoices and approved employee expenses</p>
+        </div>
+      </div>
+      <div class="mt-4 d-flex gap-2">
+        <button class="btn btn-success btn-sm flex-fill download-btn" data-url="/api/reports/finance?format=pdf" data-filename="finance-ledger.pdf">
+          <i class="bi bi-file-pdf me-1"></i>Export PDF
+        </button>
+        <button class="btn btn-outline-success btn-sm flex-fill download-btn" data-url="/api/reports/finance?format=excel" data-filename="finance-ledger.xlsx">
+          <i class="bi bi-file-earmark-excel me-1"></i>Export Excel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Employee Directory Card -->
+  <div class="col-md-6">
+    <div class="chart-card">
+      <div class="chart-header">
+        <div>
+          <h6 class="chart-title"><i class="bi bi-people me-2 text-warning"></i>Employee HR Roster</h6>
+          <p class="chart-subtitle">Export lists of active employees along with their job status, designations and departments</p>
+        </div>
+      </div>
+      <div class="mt-4 d-flex gap-2">
+        <button class="btn btn-warning btn-sm flex-fill download-btn" data-url="/api/reports/employee/export?format=pdf" data-filename="employee-directory.pdf">
+          <i class="bi bi-file-pdf me-1"></i>Export PDF
+        </button>
+        <button class="btn btn-outline-warning btn-sm flex-fill download-btn" data-url="/api/reports/employee/export?format=excel" data-filename="employee-directory.xlsx">
+          <i class="bi bi-file-earmark-excel me-1"></i>Export Excel
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  document.querySelectorAll('.download-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const url = btn.dataset.url;
+      const filename = btn.dataset.filename;
+      
+      const originalText = btn.innerHTML;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Downloading...';
+      btn.disabled = true;
+
+      try {
+        const response = await window.api.get(url, { responseType: 'blob' });
+        const blobUrl = URL.createObjectURL(new Blob([response]));
+        const a = Object.assign(document.createElement('a'), {
+          href: blobUrl,
+          download: filename
+        });
+        a.click();
+        URL.revokeObjectURL(blobUrl);
+      } catch (err) {
+        alert('Failed to download report: ' + err.message);
+      } finally {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+      }
+    });
+  });
+})();
+</script>

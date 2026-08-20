@@ -1,0 +1,17 @@
+const express = require('express');
+const router = express.Router();
+const { protect } = require('../middleware/auth.middleware');
+const { hrAccess } = require('../middleware/role.middleware');
+const leaveController = require('../controllers/leave.controller');
+const validate = require('../middleware/validate.middleware');
+const leaveValidator = require('../validators/leave.validator');
+router.use(protect);
+router.get('/', hrAccess, leaveController.getAllLeaves);
+router.post('/', leaveValidator.create, validate, leaveController.applyLeave);
+router.get('/my-leaves', leaveController.getMyLeaves);
+router.get('/calendar', leaveController.getLeaveCalendar);
+router.get('/:id', leaveController.getLeave);
+router.put('/:id/approve', hrAccess, leaveController.approveLeave);
+router.put('/:id/reject', hrAccess, leaveController.rejectLeave);
+router.put('/:id/cancel', leaveController.cancelLeave);
+module.exports = router;

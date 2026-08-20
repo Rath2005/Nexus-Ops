@@ -1,0 +1,132 @@
+<!-- Notification Drawer -->
+<div class="notifications-drawer" id="notifications-drawer">
+  <div class="drawer-header">
+    <h6 class="mb-0"><i class="bi bi-bell-fill me-2"></i>Notifications</h6>
+    <div class="d-flex align-items-center gap-2">
+      <button class="btn btn-link btn-sm text-muted p-0" id="mark-all-read-btn" title="Mark all as read">
+        <i class="bi bi-check2-all"></i>
+      </button>
+      <button class="icon-btn drawer-close-btn" id="close-notifications-btn" aria-label="Close">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="drawer-tabs">
+    <button class="drawer-tab active" data-tab="all">All</button>
+    <button class="drawer-tab" data-tab="unread">Unread</button>
+    <button class="drawer-tab" data-tab="mentions">Mentions</button>
+  </div>
+
+  <div class="drawer-body" id="notifications-list">
+    <div class="text-center py-5 text-muted" id="notif-loading">
+      <div class="spinner-border spinner-border-sm" role="status"></div>
+      <p class="mt-2 small">Loading notifications...</p>
+    </div>
+  </div>
+
+  <div class="drawer-footer">
+    <a href="/notifications" class="btn btn-link btn-sm" data-link>View all notifications</a>
+  </div>
+</div>
+
+<!-- Drawer Backdrop -->
+<div class="drawer-backdrop" id="drawer-backdrop"></div>
+
+<script>
+(function() {
+  function renderNotification(n) {
+    const iconMap = {
+      task: 'bi-check2-circle text-success',
+      mention: 'bi-at text-primary',
+      alert: 'bi-exclamation-triangle text-warning',
+      system: 'bi-info-circle text-info',
+      finance: 'bi-currency-dollar text-success',
+      default: 'bi-bell text-secondary'
+    };
+    const icon = iconMap[n.type] || iconMap.default;
+    const time = window.dateHelper?.timeAgo(n.createdAt) || '';
+    return `
+      <div class="notif-item ${n.isRead ? '' : 'unread'}" data-id="${n._id}">
+        <div class="notif-icon"><i class="bi ${icon}"></i></div>
+        <div class="notif-content">
+          <p class="notif-message">${n.message}</p>
+          <span class="notif-time">${time}</span>
+        </div>
+        ${!n.isRead ? '<span class="notif-dot"></span>' : ''}
+      </div>`;
+  }
+
+  async function loadNotifications() {
+    const list = document.getElementById('notifications-list');
+    try {
+      const res = await window.api.get('/api/notifications?limit=15');
+      const notifs = res.data || [];
+      if (!notifs.length) {
+        list.innerHTML = `<div class="text-center py-5 text-muted"><i class="bi bi-bell-slash fs-2 d-block mb-2"></i>No notifications yet</div>`;
+        return;
+      }
+      list.innerHTML = notifs.map(renderNotification).join('');
+      const unreadCount = notifs.filter(n => !n.isRead).length;
+      const badge = document.getElementById('notif-badge');
+      if (badge) badge.style.display = unreadCount > 0 ? 'block' : 'none';
+
+      // Click to mark read
+      list.querySelectorAll('.notif-item.unread').forEach(el => {
+        el.addEventListener('click', async () => {
+          const id = el.dataset.id;
+          await window.api.patch(`/api/notifications/${id}/read`);
+          el.classList.remove('unread');
+          el.querySelector('.notif-dot')?.remove();
+        });
+      });
+    } catch {
+      list.innerHTML = `<div class="text-center py-4 text-muted small">Could not load notifications.</div>`;
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const drawer = document.getElementById('notifications-drawer');
+    const backdrop = document.getElementById('drawer-backdrop');
+    const closeBtn = document.getElementById('close-notifications-btn');
+    const markAllBtn = document.getElementById('mark-all-read-btn');
+
+    function openDrawer() { drawer.classList.add('open'); backdrop.classList.add('open'); loadNotifications(); }
+    function closeDrawer() { drawer.classList.remove('open'); backdrop.classList.remove('open'); }
+
+    document.getElementById('notifications-btn')?.addEventListener('click', () => {
+      drawer.classList.contains('open') ? closeDrawer() : openDrawer();
+    });
+    closeBtn?.addEventListener('click', closeDrawer);
+    backdrop?.addEventListener('click', closeDrawer);
+
+    // Mark all read
+    markAllBtn?.addEventListener('click', async () => {
+      await window.api.patch('/api/notifications/mark-all-read');
+      document.querySelectorAll('.notif-item.unread').forEach(el => {
+        el.classList.remove('unread');
+        el.querySelector('.notif-dot')?.remove();
+      });
+      const badge = document.getElementById('notif-badge');
+      if (badge) badge.style.display = 'none';
+    });
+
+    // Tab filtering
+    document.querySelectorAll('.drawer-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.drawer-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+      });
+    });
+
+    // Real-time: listen for socket events
+    if (window.socketClient) {
+      window.socketClient.on('notification:new', (notif) => {
+        const badge = document.getElementById('notif-badge');
+        if (badge) badge.style.display = 'block';
+        if (drawer.classList.contains('open')) loadNotifications();
+      });
+    }
+  });
+})();
+</script>

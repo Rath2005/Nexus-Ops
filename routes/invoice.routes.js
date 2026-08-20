@@ -1,0 +1,15 @@
+const express = require('express');
+const router = express.Router();
+const { protect } = require('../middleware/auth.middleware');
+const { financeAccess } = require('../middleware/role.middleware');
+const validate = require('../middleware/validate.middleware');
+const financeValidator = require('../validators/finance.validator');
+const invoiceController = require('../controllers/invoice.controller');
+const { reportLimiter } = require('../middleware/rateLimiter.middleware');
+router.use(protect, financeAccess);
+router.route('/').get(invoiceController.getAllInvoices).post(financeValidator.createInvoice, validate, invoiceController.createInvoice);
+router.route('/:id').get(invoiceController.getInvoice).put(invoiceController.updateInvoice).delete(invoiceController.deleteInvoice);
+router.post('/:id/send', invoiceController.sendInvoice);
+router.post('/:id/record-payment', invoiceController.recordPayment);
+router.get('/:id/pdf', reportLimiter, invoiceController.downloadPDF);
+module.exports = router;

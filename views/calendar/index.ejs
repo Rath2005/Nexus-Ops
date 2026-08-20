@@ -1,0 +1,259 @@
+<!-- views/calendar/index.ejs -->
+<link rel="stylesheet" href="/css/pages/modules.css">
+
+<div class="page-header mb-4">
+  <div>
+    <h4><i class="bi bi-calendar3 me-2"></i>Calendar & Schedule</h4>
+    <p class="page-subtitle">Unified view of company meetings, interviews, leave days, and public holidays</p>
+  </div>
+  <div class="page-actions">
+    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addEventModal">
+      <i class="bi bi-plus-lg me-1"></i>New Event
+    </button>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Calendar Main Grid -->
+  <div class="col-xl-9 col-lg-8">
+    <div class="chart-card">
+      <div class="chart-header">
+        <h6 class="chart-title" id="cal-month-title">July 2026</h6>
+        <div class="btn-group btn-group-sm">
+          <button class="btn btn-outline-secondary" id="cal-prev-btn"><i class="bi bi-chevron-left"></i></button>
+          <button class="btn btn-outline-secondary" id="cal-today-btn">Today</button>
+          <button class="btn btn-outline-secondary" id="cal-next-btn"><i class="bi bi-chevron-right"></i></button>
+        </div>
+      </div>
+
+      <div class="calendar-grid mt-3">
+        <!-- Day headers -->
+        <div class="cal-day-header">Sun</div>
+        <div class="cal-day-header">Mon</div>
+        <div class="cal-day-header">Tue</div>
+        <div class="cal-day-header">Wed</div>
+        <div class="cal-day-header">Thu</div>
+        <div class="cal-day-header">Fri</div>
+        <div class="cal-day-header">Sat</div>
+      </div>
+      <div class="calendar-grid" id="calendar-days-container">
+        <!-- Filled dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Holidays Sidebar -->
+  <div class="col-xl-3 col-lg-4">
+    <div class="chart-card h-100">
+      <div class="chart-header">
+        <h6 class="chart-title"><i class="bi bi-gift me-2 text-success"></i>Company Holidays</h6>
+      </div>
+      <div id="holidays-sidebar-list" class="mt-3">
+        <div class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary" role="status"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Event Modal -->
+<div class="modal fade" id="addEventModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content glass-card border-0">
+      <div class="modal-header border-0">
+        <h5 class="modal-title"><i class="bi bi-calendar-plus me-2 text-primary"></i>Create Calendar Event</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="add-event-form" novalidate>
+          <div class="mb-3">
+            <label class="form-label">Event Title *</label>
+            <input type="text" name="title" class="form-control" required placeholder="e.g. Weekly Sync">
+          </div>
+          <div class="row g-3">
+            <div class="col-6">
+              <label class="form-label">Type *</label>
+              <select name="type" class="form-select" required>
+                <option value="meeting">Meeting</option>
+                <option value="interview">Interview</option>
+                <option value="task">Deadline</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label">Color Mark</label>
+              <select name="color" class="form-select">
+                <option value="#6366f1" selected>Indigo</option>
+                <option value="#22c55e">Green</option>
+                <option value="#f97316">Orange</option>
+                <option value="#ef4444">Red</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label">Start Date & Time *</label>
+              <input type="datetime-local" name="startDate" class="form-control" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label">End Date & Time *</label>
+              <input type="datetime-local" name="endDate" class="form-control" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Description</label>
+              <textarea name="description" class="form-control" rows="2"></textarea>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Meeting URL Link</label>
+              <input type="text" name="meetingLink" class="form-control" placeholder="https://meet.google.com/abc">
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer border-0">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" id="save-event-btn">Save Event</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  let currentYear  = new Date().getFullYear();
+  let currentMonth = new Date().getMonth(); // 0-11
+  let events = [];
+
+  // ── Load Holidays ─────────────────────────────────────────────────────
+  async function loadHolidays() {
+    const list = document.getElementById('holidays-sidebar-list');
+    try {
+      const res = await window.api.get(`/api/calendar/holidays?year=${currentYear}`);
+      const hols = res.data || [];
+      if (!hols.length) {
+        list.innerHTML = '<div class="text-muted small">No scheduled company holidays.</div>';
+        return;
+      }
+      list.innerHTML = hols.map(h => `
+        <div class="p-2 mb-2 bg-secondary-subtle rounded d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-semibold small">${h.name}</div>
+            <div class="text-muted" style="font-size:.7rem;">${new Date(h.date).toLocaleDateString([], {month:'short', day:'numeric'})}</div>
+          </div>
+          <span class="badge bg-success-subtle text-success small">Holiday</span>
+        </div>`).join('');
+    } catch {
+      list.innerHTML = '<div class="text-muted small">Could not load holidays.</div>';
+    }
+  }
+
+  // ── Render Month Days ─────────────────────────────────────────────────
+  async function drawCalendar() {
+    const grid = document.getElementById('calendar-days-container');
+    const titleEl = document.getElementById('cal-month-title');
+
+    // Title label
+    const dateLabelObj = new Date(currentYear, currentMonth, 1);
+    titleEl.textContent = dateLabelObj.toLocaleString('default', { month: 'long', year: 'numeric' });
+
+    grid.innerHTML = '<div class="text-center py-4 w-100"><div class="spinner-border spinner-border-sm text-primary"></div></div>';
+
+    try {
+      // Load events for current calendar view range
+      const startRange = new Date(currentYear, currentMonth, 1).toISOString();
+      const endRange   = new Date(currentYear, currentMonth + 1, 0).toISOString();
+      const res = await window.api.get(`/api/calendar/events?start=${startRange}&end=${endRange}`);
+      events = res.data || [];
+    } catch {
+      events = [];
+    }
+
+    grid.innerHTML = '';
+
+    const firstDayIndex = new Date(currentYear, currentMonth, 1).getDay();
+    const totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
+    const prevMonthDays = new Date(currentYear, currentMonth, 0).getDate();
+
+    // 1. Draw empty days from prev month
+    for (let i = firstDayIndex - 1; i >= 0; i--) {
+      const dayNum = prevMonthDays - i;
+      grid.appendChild(createDayNode(dayNum, true));
+    }
+
+    // 2. Draw current month days
+    const today = new Date();
+    for (let i = 1; i <= totalDays; i++) {
+      const isToday = today.getDate() === i && today.getMonth() === currentMonth && today.getFullYear() === currentYear;
+      grid.appendChild(createDayNode(i, false, isToday));
+    }
+
+    // 3. Draw remaining slot days from next month to make perfect grid of 35 or 42 slots
+    const totalGridSlotsCount = firstDayIndex + totalDays;
+    const remainingSlots = (totalGridSlotsCount > 35 ? 42 : 35) - totalGridSlotsCount;
+    for (let i = 1; i <= remainingSlots; i++) {
+      grid.appendChild(createDayNode(i, true));
+    }
+  }
+
+  function createDayNode(num, isOtherMonth, isToday = false) {
+    const cell = document.createElement('div');
+    cell.className = `cal-day ${isOtherMonth ? 'other-month' : ''} ${isToday ? 'today' : ''}`;
+
+    const numEl = document.createElement('div');
+    numEl.className = 'cal-day-num';
+    numEl.textContent = num;
+    cell.appendChild(numEl);
+
+    // Find and render matching events
+    if (!isOtherMonth) {
+      const cellDateStr = new Date(currentYear, currentMonth, num).toDateString();
+      const dayEvents = events.filter(e => new Date(e.startDate).toDateString() === cellDateStr);
+
+      dayEvents.forEach(e => {
+        const dot = document.createElement('div');
+        dot.className = `cal-event-dot ${e.type}`;
+        dot.style.borderLeft = `3px solid ${e.color}`;
+        dot.textContent = e.title;
+        dot.title = `${e.title}\n${e.description || ''}`;
+        cell.appendChild(dot);
+      });
+    }
+
+    return cell;
+  }
+
+  // ── Buttons ───────────────────────────────────────────────────────────
+  document.getElementById('cal-prev-btn')?.addEventListener('click', () => {
+    currentMonth--;
+    if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+    drawCalendar();
+  });
+
+  document.getElementById('cal-next-btn')?.addEventListener('click', () => {
+    currentMonth++;
+    if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+    drawCalendar();
+  });
+
+  document.getElementById('cal-today-btn')?.addEventListener('click', () => {
+    currentYear  = new Date().getFullYear();
+    currentMonth = new Date().getMonth();
+    drawCalendar();
+  });
+
+  // Save Event
+  document.getElementById('save-event-btn')?.addEventListener('click', async () => {
+    const form = document.getElementById('add-event-form');
+    if (!form.checkValidity()) { form.classList.add('was-validated'); return; }
+    const fd = new FormData(form);
+    try {
+      await window.api.post('/api/calendar/events', Object.fromEntries(fd.entries()));
+      bootstrap.Modal.getInstance(document.getElementById('addEventModal'))?.hide();
+      form.reset(); drawCalendar();
+    } catch (err) { alert(err.message); }
+  });
+
+  // ── Init ──────────────────────────────────────────────────────────────
+  loadHolidays();
+  drawCalendar();
+})();
+</script>

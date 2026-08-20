@@ -1,0 +1,17 @@
+exports.getCompanies = async (req, res, next) => { res.json({ success: true, message: 'getCompanies placeholder' }); };
+exports.createCompany = async (req, res, next) => { res.json({ success: true, message: 'createCompany placeholder' }); };
+exports.getCompany = async (req, res, next) => { res.json({ success: true, message: 'getCompany placeholder' }); };
+exports.updateCompany = async (req, res, next) => { res.json({ success: true, message: 'updateCompany placeholder' }); };
+exports.deleteCompany = async (req, res, next) => { res.json({ success: true, message: 'deleteCompany placeholder' }); };
+exports.getDepartments = async (req, res, next) => { res.json({ success: true, message: 'getDepartments placeholder' }); };
+exports.createDepartment = async (req, res, next) => { res.json({ success: true, message: 'createDepartment placeholder' }); };
+exports.updateDepartment = async (req, res, next) => { res.json({ success: true, message: 'updateDepartment placeholder' }); };
+exports.deleteDepartment = async (req, res, next) => { res.json({ success: true, message: 'deleteDepartment placeholder' }); };
+exports.getBranches = async (req, res, next) => { res.json({ success: true, message: 'getBranches placeholder' }); };
+exports.createBranch = async (req, res, next) => { res.json({ success: true, message: 'createBranch placeholder' }); };
+exports.updateBranch = async (req, res, next) => { res.json({ success: true, message: 'updateBranch placeholder' }); };
+exports.deleteBranch = async (req, res, next) => { res.json({ success: true, message: 'deleteBranch placeholder' }); };
+exports.getTeams = async (req, res, next) => { res.json({ success: true, message: 'getTeams placeholder' }); };
+exports.createTeam = async (req, res, next) => { res.json({ success: true, message: 'createTeam placeholder' }); };
+exports.updateTeam = async (req, res, next) => { res.json({ success: true, message: 'updateTeam placeholder' }); };
+exports.deleteTeam = async (req, res, next) => { res.json({ success: true, message: 'deleteTeam placeholder' }); };

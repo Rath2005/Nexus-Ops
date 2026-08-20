@@ -1,0 +1,228 @@
+<header class="topbar" id="topbar">
+  <!-- Sidebar Toggle -->
+  <button class="topbar-toggler" id="sidebar-toggle" aria-label="Toggle Sidebar">
+    <i class="bi bi-list"></i>
+  </button>
+
+  <!-- Page Title (updated by app.js on load) -->
+  <div class="topbar-title">
+    <h6 id="page-title">Dashboard</h6>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-0" id="breadcrumb">
+        <li class="breadcrumb-item active">Dashboard</li>
+      </ol>
+    </nav>
+  </div>
+
+  <div class="topbar-actions ms-auto d-flex align-items-center gap-2">
+
+    <!-- Global Search -->
+    <div class="topbar-search" id="global-search-wrap">
+      <button class="icon-btn" id="search-toggle-btn" aria-label="Open Search" title="Search (Ctrl+K)">
+        <i class="bi bi-search"></i>
+      </button>
+      <div class="search-overlay" id="search-overlay">
+        <input type="text" id="global-search-input" placeholder="Search anything… (Ctrl+K)" autocomplete="off" />
+        <ul class="search-results" id="search-results-list"></ul>
+      </div>
+    </div>
+
+    <!-- AI Summary -->
+    <button class="icon-btn" id="ai-summary-btn" aria-label="AI Weekly Summary" title="AI Business Summary">
+      <i class="bi bi-stars"></i>
+    </button>
+
+    <!-- Notifications -->
+    <div class="position-relative">
+      <button class="icon-btn" id="notifications-btn" aria-label="Notifications" title="Notifications">
+        <i class="bi bi-bell-fill"></i>
+        <span class="badge-dot" id="notif-badge" style="display:none;"></span>
+      </button>
+    </div>
+
+    <!-- Theme Toggle -->
+    <button class="icon-btn" id="theme-toggle" aria-label="Toggle Theme" title="Toggle Theme">
+      <i class="bi bi-moon-stars-fill" id="theme-icon"></i>
+    </button>
+
+    <!-- User Dropdown -->
+    <div class="dropdown">
+      <button class="user-menu-btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" id="user-menu-btn">
+        <img id="topbar-avatar" src="/images/avatar-placeholder.svg"
+             onerror="this.src='https://api.dicebear.com/7.x/initials/svg?seed=Admin'"
+             alt="Avatar" class="user-avatar-sm" />
+        <span id="topbar-user-name" class="user-display-name d-none d-md-inline">User</span>
+        <i class="bi bi-chevron-down small ms-1"></i>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end user-dropdown">
+        <li class="dropdown-header">
+          <div class="d-flex align-items-center gap-2 py-1">
+            <img id="topbar-avatar-lg" src="/images/avatar-placeholder.svg"
+                 onerror="this.src='https://api.dicebear.com/7.x/initials/svg?seed=Admin'"
+                 alt="Avatar" class="user-avatar" style="width:36px;height:36px;border-radius:8px;" />
+            <div>
+              <div class="fw-semibold small" id="dropdown-user-name">Loading...</div>
+              <div class="text-muted" style="font-size:11px;" id="dropdown-user-email">...</div>
+            </div>
+          </div>
+        </li>
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item" href="/profile"><i class="bi bi-person-circle me-2"></i>My Profile</a></li>
+        <li><a class="dropdown-item" href="/settings"><i class="bi bi-gear me-2"></i>Settings</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li>
+          <button class="dropdown-item text-danger" id="logout-btn">
+            <i class="bi bi-box-arrow-right me-2"></i>Sign Out
+          </button>
+        </li>
+      </ul>
+    </div>
+
+  </div>
+</header>
+
+<!-- Notification Drawer -->
+<%- include('./notifications') %>
+
+<!-- AI Summary Modal -->
+<div class="modal fade" id="aiSummaryModal" tabindex="-1" aria-labelledby="aiSummaryModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content" style="background:var(--bg-card);border:1px solid var(--border-glass);border-radius:16px;">
+      <div class="modal-header border-0">
+        <h5 class="modal-title" id="aiSummaryModalLabel">
+          <i class="bi bi-stars me-2 text-warning"></i>AI Weekly Business Summary
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="ai-summary-body">
+        <div class="text-center py-5">
+          <div class="spinner-border text-primary" role="status"></div>
+          <p class="mt-3 text-muted">Generating your AI-powered summary...</p>
+        </div>
+      </div>
+      <div class="modal-footer border-0">
+        <small class="text-muted me-auto">Powered by Google Gemini</small>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+  // ── Populate User Info ──────────────────────────────────────────────────────
+  const user = window.auth?.getUser();
+  if (user) {
+    const name = user.fullName || user.firstName || 'User';
+    const email = user.email || '';
+    const avatarUrl = user.avatar?.url;
+    const el = (id) => document.getElementById(id);
+
+    el('topbar-user-name').textContent = name;
+    el('dropdown-user-name').textContent = name;
+    el('dropdown-user-email').textContent = email;
+
+    if (avatarUrl) {
+      el('topbar-avatar').src = avatarUrl;
+      el('topbar-avatar-lg').src = avatarUrl;
+    }
+  }
+
+
+  // ── Sidebar Toggle ──────────────────────────────────────────────────────────
+  const sidebarToggleBtn = document.getElementById('sidebar-toggle');
+  const sidebar = document.querySelector('.sidebar');
+
+  sidebarToggleBtn?.addEventListener('click', () => {
+    document.body.classList.toggle('sidebar-collapsed');
+  });
+
+  // Click anywhere on page-container to close sidebar (on mobile / narrow screens)
+  document.getElementById('router-view')?.addEventListener('click', () => {
+    if (window.innerWidth < 768 && document.body.classList.contains('sidebar-collapsed') === false) {
+      document.body.classList.add('sidebar-collapsed');
+    }
+  });
+
+
+  // ── Logout ─────────────────────────────────────────────────────────────────
+  document.getElementById('logout-btn')?.addEventListener('click', () => {
+    window.auth?.logout();
+  });
+
+  // ── Global Search ───────────────────────────────────────────────────────────
+  const searchOverlay = document.getElementById('search-overlay');
+  const searchInput   = document.getElementById('global-search-input');
+  const searchResults = document.getElementById('search-results-list');
+
+  document.getElementById('search-toggle-btn')?.addEventListener('click', () => {
+    searchOverlay.classList.toggle('open');
+    if (searchOverlay.classList.contains('open')) searchInput?.focus();
+  });
+
+  let searchDebounce;
+  searchInput?.addEventListener('input', (e) => {
+    clearTimeout(searchDebounce);
+    const q = e.target.value.trim();
+    if (!q) { searchResults.innerHTML = ''; return; }
+    searchDebounce = setTimeout(() => runSearch(q), 300);
+  });
+
+  async function runSearch(query) {
+    searchResults.innerHTML = `<li class="text-center py-3 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Searching...</li>`;
+    try {
+      const res = await window.api.get(`/api/search?q=${encodeURIComponent(query)}`);
+      const items = res.data || [];
+      if (!items.length) {
+        searchResults.innerHTML = `<li class="text-center py-3 text-muted"><i class="bi bi-search me-2"></i>No matches found</li>`;
+        return;
+      }
+      searchResults.innerHTML = items.map(item => `
+        <li>
+          <a href="${item.url}" class="search-item d-flex align-items-center gap-2 p-2 dropdown-item text-wrap" style="color:var(--text-primary);">
+            <i class="bi ${item.icon} text-primary"></i>
+            <div>
+              <div class="fw-semibold small">${item.title}</div>
+              <div class="text-muted small" style="font-size:.75rem;">[${item.category}] ${item.subtitle}</div>
+            </div>
+          </a>
+        </li>`).join('');
+    } catch {
+      searchResults.innerHTML = `<li class="text-center py-3 text-danger">Search failed</li>`;
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+      e.preventDefault();
+      searchOverlay?.classList.add('open');
+      searchInput?.focus();
+    }
+    if (e.key === 'Escape') {
+      searchOverlay?.classList.remove('open');
+      if (searchInput) searchInput.value = '';
+      if (searchResults) searchResults.innerHTML = '';
+    }
+  });
+
+  // ── AI Summary ──────────────────────────────────────────────────────────────
+  document.getElementById('ai-summary-btn')?.addEventListener('click', async () => {
+    const modal = new bootstrap.Modal(document.getElementById('aiSummaryModal'));
+    modal.show();
+    const body = document.getElementById('ai-summary-body');
+    try {
+      const res = await window.api.get('/api/ai/weekly-summary');
+      body.innerHTML = `<div class="ai-summary-content">${res.data?.summary || 'No summary available.'}</div>`;
+    } catch {
+      body.innerHTML = `<div class="alert alert-warning">Could not load AI summary. Check your API key configuration.</div>`;
+    }
+  });
+
+  // ── Notifications ───────────────────────────────────────────────────────────
+  document.getElementById('notifications-btn')?.addEventListener('click', () => {
+    document.getElementById('notifications-drawer')?.classList.toggle('open');
+  });
+
+});
+</script>

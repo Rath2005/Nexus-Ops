@@ -1,0 +1,356 @@
+
+<div class="auth-container">
+  <!-- Left Panel: Branding -->
+  <div class="auth-panel-left">
+    <div class="auth-branding">
+      <div class="brand-logo-wrap">
+        <i class="bi bi-rocket-takeoff-fill brand-icon"></i>
+      </div>
+      <h1 class="brand-title">OpsPilot</h1>
+      <p class="brand-tagline">Set up your company workspace in minutes</p>
+    </div>
+    <div class="auth-features">
+      <div class="auth-feature-item">
+        <i class="bi bi-building-fill"></i>
+        <span>Full multi-tenant workspace isolation</span>
+      </div>
+      <div class="auth-feature-item">
+        <i class="bi bi-people-fill"></i>
+        <span>Invite unlimited team members</span>
+      </div>
+      <div class="auth-feature-item">
+        <i class="bi bi-shield-lock-fill"></i>
+        <span>Role-based access control built-in</span>
+      </div>
+    </div>
+    <div class="auth-panel-footer">
+      <span>&copy; <%= new Date().getFullYear() %> OpsPilot. All rights reserved.</span>
+    </div>
+  </div>
+
+  <!-- Right Panel: Multi-step Registration Form -->
+  <div class="auth-panel-right">
+    <div class="auth-form-card">
+      <div class="auth-form-header">
+        <h2>Create your workspace</h2>
+        <p>Start your free trial — no credit card required</p>
+      </div>
+
+      <!-- Step Progress -->
+      <div class="step-progress mb-4">
+        <div class="step-item active" data-step="1">
+          <div class="step-circle">1</div>
+          <span class="step-label">Account</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step-item" data-step="2">
+          <div class="step-circle">2</div>
+          <span class="step-label">Company</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step-item" data-step="3">
+          <div class="step-circle">3</div>
+          <span class="step-label">Done</span>
+        </div>
+      </div>
+
+      <div id="register-alert" class="alert d-none" role="alert"></div>
+
+      <!-- Step 1: Personal Info -->
+      <div class="reg-step" id="step-1">
+        <form id="step1-form" novalidate>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="firstName" class="form-label">First Name</label>
+              <input type="text" id="firstName" name="firstName" class="form-control" placeholder="John" required />
+              <div class="invalid-feedback">First name is required.</div>
+            </div>
+            <div class="col-md-6">
+              <label for="lastName" class="form-label">Last Name</label>
+              <input type="text" id="lastName" name="lastName" class="form-control" placeholder="Doe" required />
+              <div class="invalid-feedback">Last name is required.</div>
+            </div>
+          </div>
+          <div class="row g-3 mt-1">
+            <div class="col-md-6">
+              <label for="role" class="form-label">Role</label>
+              <select id="role" name="role" class="form-select" required>
+                <option value="company_admin">Company Admin (Full Workspace Access)</option>
+                <option value="hr">HR (Human Resources Manager)</option>
+                <option value="finance_manager">Finance Manager</option>
+                <option value="project_manager">Project Manager</option>
+                <option value="team_lead">Team Lead</option>
+                <option value="employee">Employee / Staff Member</option>
+              </select>
+              <div class="invalid-feedback">Please select a role.</div>
+            </div>
+            <div class="col-md-6">
+              <label for="phone" class="form-label">Phone Number</label>
+              <input type="tel" id="phone" name="phone" class="form-control" placeholder="+1 (555) 000-0000" />
+            </div>
+          </div>
+          <div class="form-group mt-3">
+            <label for="department" class="form-label">Department</label>
+            <input type="text" id="department" name="department" class="form-control" placeholder="Engineering, HR, Sales, etc." />
+          </div>
+          <div class="form-group mt-3">
+            <label for="reg-email" class="form-label">Work Email</label>
+            <div class="input-group-icon">
+              <i class="bi bi-envelope-fill input-icon"></i>
+              <input type="email" id="reg-email" name="email" class="form-control" placeholder="you@company.com" autocomplete="email" required />
+            </div>
+            <div class="invalid-feedback">A valid email is required.</div>
+          </div>
+          <div class="form-group mt-3">
+            <label for="reg-password" class="form-label">Password</label>
+            <div class="input-group-icon">
+              <i class="bi bi-lock-fill input-icon"></i>
+              <input type="password" id="reg-password" name="password" class="form-control" placeholder="Min. 8 characters" autocomplete="new-password" required minlength="8" />
+              <button type="button" class="password-toggle" data-target="reg-password"><i class="bi bi-eye"></i></button>
+            </div>
+            <div class="password-strength mt-2" id="pw-strength-bar">
+              <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+              <span class="strength-label" id="strength-label">Enter a password</span>
+            </div>
+            <div class="invalid-feedback">Password must be at least 8 characters.</div>
+          </div>
+          <div class="form-group mt-3">
+            <label for="confirm-password" class="form-label">Confirm Password</label>
+            <div class="input-group-icon">
+              <i class="bi bi-lock-fill input-icon"></i>
+              <input type="password" id="confirm-password" name="confirmPassword" class="form-control" placeholder="Repeat password" required />
+              <button type="button" class="password-toggle" data-target="confirm-password"><i class="bi bi-eye"></i></button>
+            </div>
+            <div class="invalid-feedback">Passwords must match.</div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-auth w-100 mt-4">
+            Continue <i class="bi bi-arrow-right ms-1"></i>
+          </button>
+        </form>
+      </div>
+
+      <!-- Step 2: Company Info -->
+      <div class="reg-step d-none" id="step-2">
+        <form id="step2-form" novalidate>
+          <div class="form-group mb-3">
+            <label for="companyName" class="form-label">Company Name</label>
+            <div class="input-group-icon">
+              <i class="bi bi-building input-icon"></i>
+              <input type="text" id="companyName" name="companyName" class="form-control" placeholder="Acme Corporation" required />
+            </div>
+            <div class="invalid-feedback">Company name is required.</div>
+          </div>
+          <div class="form-group mb-3">
+            <label for="industry" class="form-label">Industry</label>
+            <select id="industry" name="industry" class="form-select" required>
+              <option value="">Select your industry...</option>
+              <option>Technology</option>
+              <option>Finance & Banking</option>
+              <option>Healthcare</option>
+              <option>Manufacturing</option>
+              <option>Retail & E-Commerce</option>
+              <option>Construction</option>
+              <option>Education</option>
+              <option>Logistics & Supply Chain</option>
+              <option>Professional Services</option>
+              <option>Other</option>
+            </select>
+            <div class="invalid-feedback">Please select an industry.</div>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label for="companySize" class="form-label">Company Size</label>
+              <select id="companySize" name="companySize" class="form-select" required>
+                <option value="">Select...</option>
+                <option>1–10</option>
+                <option>11–50</option>
+                <option>51–200</option>
+                <option>201–500</option>
+                <option>500+</option>
+              </select>
+              <div class="invalid-feedback">Required.</div>
+            </div>
+            <div class="col-md-6">
+              <label for="country" class="form-label">Country</label>
+              <input type="text" id="country" name="country" class="form-control" placeholder="United States" required />
+              <div class="invalid-feedback">Required.</div>
+            </div>
+          </div>
+          <div class="form-group mb-4">
+            <label for="companyWebsite" class="form-label">Website <span class="text-muted">(optional)</span></label>
+            <div class="input-group-icon">
+              <i class="bi bi-globe input-icon"></i>
+              <input type="url" id="companyWebsite" name="website" class="form-control" placeholder="https://yourcompany.com" />
+            </div>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-secondary btn-auth flex-fill" id="back-to-step1">
+              <i class="bi bi-arrow-left me-1"></i> Back
+            </button>
+            <button type="submit" class="btn btn-primary btn-auth flex-fill" id="submit-register">
+              <span class="btn-text">Create Workspace</span>
+              <span class="btn-spinner spinner-border spinner-border-sm d-none" role="status"></span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Step 3: Success -->
+      <div class="reg-step d-none text-center" id="step-3">
+        <div class="success-animation mb-4">
+          <div class="success-icon"><i class="bi bi-check-circle-fill"></i></div>
+        </div>
+        <h4 class="fw-bold mb-2">Workspace Created!</h4>
+        <p class="text-muted mb-4">Your OpsPilot workspace is ready. You'll be redirected to your dashboard shortly.</p>
+        <div class="spinner-border text-primary spinner-border-sm" role="status"></div>
+      </div>
+
+      <p class="text-center text-muted small mt-4">
+        Already have an account?
+        <a href="/auth/login" data-link class="auth-link">Sign in</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  let step1Data = {};
+
+  // Password visibility toggles
+  document.querySelectorAll('.password-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const input = document.getElementById(btn.dataset.target);
+      const icon = btn.querySelector('i');
+      input.type = input.type === 'password' ? 'text' : 'password';
+      icon.className = input.type === 'text' ? 'bi bi-eye-slash' : 'bi bi-eye';
+    });
+  });
+
+  // Password strength meter
+  const pwInput = document.getElementById('reg-password');
+  const fill = document.getElementById('strength-fill');
+  const label = document.getElementById('strength-label');
+  const levels = [
+    { min: 0,  max: 25,  cls: 'weak',   txt: 'Weak',      color: '#ef4444' },
+    { min: 25, max: 50,  cls: 'fair',   txt: 'Fair',      color: '#f97316' },
+    { min: 50, max: 75,  cls: 'good',   txt: 'Good',      color: '#eab308' },
+    { min: 75, max: 100, cls: 'strong', txt: 'Strong',    color: '#22c55e' },
+  ];
+
+  pwInput?.addEventListener('input', () => {
+    const val = pwInput.value;
+    let score = 0;
+    if (val.length >= 8) score += 25;
+    if (/[A-Z]/.test(val)) score += 25;
+    if (/[0-9]/.test(val)) score += 25;
+    if (/[^A-Za-z0-9]/.test(val)) score += 25;
+    const lvl = levels.find(l => score > l.min && score <= l.max) || levels[0];
+    fill.style.width = score + '%';
+    fill.style.backgroundColor = lvl.color;
+    label.textContent = val.length === 0 ? 'Enter a password' : lvl.txt;
+  });
+
+  function showAlert(msg, type = 'danger') {
+    const box = document.getElementById('register-alert');
+    box.className = `alert alert-${type}`;
+    box.textContent = msg;
+    box.classList.remove('d-none');
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function goToStep(n) {
+    document.querySelectorAll('.reg-step').forEach(s => s.classList.add('d-none'));
+    document.getElementById(`step-${n}`).classList.remove('d-none');
+    document.querySelectorAll('.step-item').forEach(s => {
+      const sn = parseInt(s.dataset.step);
+      s.classList.toggle('active', sn <= n);
+      s.classList.toggle('completed', sn < n);
+    });
+  }
+
+  // Step 1 submit
+  document.getElementById('step1-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const form = e.target;
+    if (!form.checkValidity()) {
+      form.classList.add('was-validated');
+      showAlert('Please check the form for invalid fields.');
+      return;
+    }
+    const pw = document.getElementById('reg-password').value;
+    const cpw = document.getElementById('confirm-password').value;
+    if (pw !== cpw) {
+      showAlert('Passwords do not match.');
+      return;
+    }
+    document.getElementById('register-alert').classList.add('d-none');
+    step1Data = {
+      firstName: document.getElementById('firstName').value.trim(),
+      lastName: document.getElementById('lastName').value.trim(),
+      email: document.getElementById('reg-email').value.trim(),
+      password: pw,
+      role: document.getElementById('role').value,
+      phone: document.getElementById('phone').value.trim() || undefined,
+      department: document.getElementById('department').value.trim() || undefined,
+    };
+    goToStep(2);
+  });
+
+  // Back to step 1
+  document.getElementById('back-to-step1')?.addEventListener('click', () => goToStep(1));
+
+  // Step 2 submit
+  document.getElementById('step2-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    if (!form.checkValidity()) {
+      form.classList.add('was-validated');
+      showAlert('Please check the company details form for invalid fields.');
+      return;
+    }
+
+    const submitBtn = document.getElementById('submit-register');
+    submitBtn.querySelector('.btn-text').classList.add('d-none');
+    submitBtn.querySelector('.btn-spinner').classList.remove('d-none');
+    submitBtn.disabled = true;
+
+    const payload = {
+      ...step1Data,
+      fullName: `${step1Data.firstName} ${step1Data.lastName}`,
+      company: {
+        name: document.getElementById('companyName').value.trim(),
+        industry: document.getElementById('industry').value,
+        size: document.getElementById('companySize').value,
+        country: document.getElementById('country').value.trim(),
+        website: document.getElementById('companyWebsite').value.trim() || undefined,
+      }
+    };
+
+    try {
+      const res = await window.api.post('/api/auth/register', payload);
+      if (res.success) {
+        window.auth.setToken(res.data.accessToken, res.data.user);
+        goToStep(3);
+        setTimeout(() => window.location.href = '/dashboard', 2500);
+      } else {
+        showAlert(res.message || 'Registration failed. Please try again.');
+        if (res.code === 'EMAIL_ALREADY_EXISTS' || res.message?.toLowerCase().includes('email')) {
+          goToStep(1);
+        }
+      }
+    } catch (err) {
+      showAlert(err.message || 'An error occurred.');
+      if (err.code === 'EMAIL_ALREADY_EXISTS' || err.message?.toLowerCase().includes('email')) {
+        goToStep(1);
+      }
+    } finally {
+      submitBtn.querySelector('.btn-text').classList.remove('d-none');
+      submitBtn.querySelector('.btn-spinner').classList.add('d-none');
+      submitBtn.disabled = false;
+    }
+  });
+
+  if (window.auth?.isAuthenticated()) window.location.href = '/dashboard';
+})();
+</script>

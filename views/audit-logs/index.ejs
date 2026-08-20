@@ -1,0 +1,319 @@
+<!-- Security Audit Logs Page: views/audit-logs/index.ejs -->
+<div class="container-fluid py-4">
+  <!-- Page Header -->
+  <div class="page-header mb-4 d-flex justify-content-between align-items-center">
+    <div>
+      <h4 class="fw-bold"><i class="bi bi-shield-lock-fill me-2 text-indigo"></i>Security Audit Logs</h4>
+      <p class="text-muted small mb-0">Compliance audit trail and system-wide security tracking</p>
+    </div>
+    <div class="actions">
+      <button id="export-csv-btn" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-file-earmark-spreadsheet me-1"></i>Export CSV
+      </button>
+    </div>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="card border-0 shadow-sm mb-4" style="background: rgba(30, 41, 59, 0.4); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.05) !important;">
+    <div class="card-body p-3">
+      <form id="filter-form" class="row g-3">
+        <div class="col-md-3">
+          <label class="form-label text-muted small">Severity</label>
+          <select id="filter-severity" class="form-select bg-dark border-secondary text-white">
+            <option value="">All Severities</option>
+            <option value="info">Info</option>
+            <option value="warning">Warning</option>
+            <option value="critical">Critical</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label text-muted small">Event Type</label>
+          <select id="filter-event-type" class="form-select bg-dark border-secondary text-white">
+            <option value="">All Event Types</option>
+            <option value="login_success">Login Success</option>
+            <option value="login_failure">Login Failure</option>
+            <option value="logout">Logout</option>
+            <option value="password_change">Password Change</option>
+            <option value="password_reset">Password Reset</option>
+            <option value="role_changed">Role Changed</option>
+            <option value="permission_changed">Permission Changed</option>
+            <option value="suspicious_activity">Suspicious Activity</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label text-muted small">Date Range</label>
+          <div class="input-group">
+            <input type="date" id="filter-start-date" class="form-control bg-dark border-secondary text-white">
+            <span class="input-group-text bg-dark border-secondary text-muted">to</span>
+            <input type="date" id="filter-end-date" class="form-control bg-dark border-secondary text-white">
+          </div>
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+          <button type="submit" class="btn btn-indigo w-100"><i class="bi bi-funnel-fill me-1"></i>Filter</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Timeline Container -->
+  <div class="row">
+    <div class="col-12">
+      <div class="timeline-container bg-dark-card p-4 rounded shadow-sm border border-secondary position-relative">
+        <div class="timeline" id="audit-timeline">
+          <!-- Populated by JavaScript -->
+          <div class="text-center py-5">
+            <div class="spinner-border text-indigo" role="status"></div>
+            <p class="text-muted mt-2">Loading security logs...</p>
+          </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top border-secondary">
+          <span class="text-muted small" id="pagination-info">Showing 0 of 0 logs</span>
+          <nav>
+            <ul class="pagination pagination-sm mb-0" id="pagination-controls">
+              <!-- Populated by JavaScript -->
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .bg-dark-card {
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+  .btn-indigo {
+    background-color: #6366f1;
+    color: white;
+  }
+  .btn-indigo:hover {
+    background-color: #4f46e5;
+    color: white;
+  }
+  .timeline {
+    position: relative;
+    padding-left: 3rem;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 5px;
+    bottom: 5px;
+    width: 2px;
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .timeline-item {
+    position: relative;
+    margin-bottom: 2rem;
+  }
+  .timeline-item:last-child {
+    margin-bottom: 0;
+  }
+  .timeline-badge {
+    position: absolute;
+    left: -43px;
+    top: 4px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    z-index: 1;
+    border: 2px solid rgba(15, 23, 42, 0.8);
+  }
+  .timeline-badge.info { background-color: #3b82f6; color: white; }
+  .timeline-badge.warning { background-color: #f59e0b; color: white; }
+  .timeline-badge.critical { background-color: #ef4444; color: white; box-shadow: 0 0 10px rgba(239, 68, 68, 0.5); }
+  
+  .timeline-content {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    padding: 1.25rem;
+    transition: all 0.2s ease-in-out;
+  }
+  .timeline-content:hover {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(99, 102, 241, 0.3);
+  }
+</style>
+
+<script>
+(function() {
+  'use strict';
+
+  let currentPage = 1;
+  const limit = 20;
+
+  async function fetchLogs() {
+    const severity = document.getElementById('filter-severity').value;
+    const eventType = document.getElementById('filter-event-type').value;
+    const startDate = document.getElementById('filter-start-date').value;
+    const endDate = document.getElementById('filter-end-date').value;
+
+    const timeline = document.getElementById('audit-timeline');
+    timeline.innerHTML = `
+      <div class="text-center py-5">
+        <div class="spinner-border text-indigo" role="status"></div>
+        <p class="text-muted mt-2">Loading security logs...</p>
+      </div>`;
+
+    try {
+      const query = new URLSearchParams({
+        page: currentPage,
+        limit,
+        ...(severity && { severity }),
+        ...(eventType && { eventType }),
+        ...(startDate && { startDate }),
+        ...(endDate && { endDate })
+      });
+
+      const res = await window.api.get(`/api/audit-logs?${query.toString()}`);
+      if (res.success && res.data.logs.length > 0) {
+        renderTimeline(res.data.logs);
+        renderPagination(res.data.pagination);
+      } else {
+        timeline.innerHTML = `
+          <div class="text-center py-5 text-muted">
+            <i class="bi bi-shield-check fs-1 d-block mb-3"></i>
+            No audit logs found matching selected filters.
+          </div>`;
+        document.getElementById('pagination-info').textContent = 'Showing 0 of 0 logs';
+        document.getElementById('pagination-controls').innerHTML = '';
+      }
+    } catch (err) {
+      timeline.innerHTML = `
+        <div class="text-center py-5 text-danger">
+          <i class="bi bi-exclamation-triangle fs-1 d-block mb-3"></i>
+          Failed to retrieve audit logs: ${err.message}
+        </div>`;
+    }
+  }
+
+  function getBadgeIcon(type) {
+    if (type.includes('login_failure') || type.includes('suspicious')) return 'bi-shield-fill-exclamation';
+    if (type.includes('success')) return 'bi-check-circle-fill';
+    if (type.includes('role') || type.includes('permission')) return 'bi-person-gear';
+    return 'bi-info-circle-fill';
+  }
+
+  function renderTimeline(logs) {
+    const timeline = document.getElementById('audit-timeline');
+    timeline.innerHTML = logs.map(log => {
+      const userAvatar = log.user?.avatar?.url || 'https://api.dicebear.com/7.x/initials/svg?seed=' + encodeURIComponent(log.user?.fullName || 'System');
+      const formattedDate = new Date(log.createdAt).toLocaleString();
+      const ip = log.ip || 'Unknown';
+      const eventLabel = log.eventType.replace(/_/g, ' ').toUpperCase();
+
+      return `
+        <div class="timeline-item">
+          <div class="timeline-badge ${log.severity}" title="Severity: ${log.severity}">
+            <i class="bi ${getBadgeIcon(log.eventType)}"></i>
+          </div>
+          <div class="timeline-content">
+            <div class="d-flex justify-content-between flex-wrap align-items-center mb-2">
+              <span class="badge bg-secondary-subtle text-uppercase text-white small px-2 py-1">${eventLabel}</span>
+              <span class="text-muted small"><i class="bi bi-clock me-1"></i>${formattedDate}</span>
+            </div>
+            <p class="text-light mb-3" style="font-size: 14px;">${log.description}</p>
+            <div class="d-flex justify-content-between align-items-center flex-wrap pt-2 border-top border-secondary border-opacity-25 text-muted small">
+              <div class="d-flex align-items-center">
+                <img src="${userAvatar}" alt="" class="rounded-circle me-2" style="width:20px; height:20px;">
+                <span>${log.user?.fullName || 'System Event'}</span>
+              </div>
+              <div>
+                <span class="me-3"><i class="bi bi-laptop me-1"></i>IP: ${ip}</span>
+                <span><i class="bi bi-browser-chrome me-1"></i>${log.method || 'API'} ${log.endpoint || ''}</span>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function renderPagination(p) {
+    document.getElementById('pagination-info').textContent = `Showing ${((currentPage-1)*limit)+1} to ${Math.min(currentPage*limit, p.total)} of ${p.total} logs`;
+    
+    const controls = document.getElementById('pagination-controls');
+    let html = '';
+
+    // Previous
+    html += `<li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+      <button class="page-link bg-dark border-secondary text-white" onclick="window._setPage(${currentPage-1})">Previous</button>
+    </li>`;
+
+    // Pages
+    for (let i = 1; i <= p.totalPages; i++) {
+      html += `<li class="page-item ${currentPage === i ? 'active' : ''}">
+        <button class="page-link ${currentPage === i ? 'bg-indigo border-indigo' : 'bg-dark border-secondary'} text-white" onclick="window._setPage(${i})">${i}</button>
+      </li>`;
+    }
+
+    // Next
+    html += `<li class="page-item ${currentPage === p.totalPages ? 'disabled' : ''}">
+      <button class="page-link bg-dark border-secondary text-white" onclick="window._setPage(${currentPage+1})">Next</button>
+    </li>`;
+
+    controls.innerHTML = html;
+  }
+
+  window._setPage = function(page) {
+    currentPage = page;
+    fetchLogs();
+  };
+
+  // Export CSV Helper
+  document.getElementById('export-csv-btn').addEventListener('click', async () => {
+    try {
+      const res = await window.api.get(`/api/audit-logs?limit=500`);
+      if (res.success && res.data.logs.length > 0) {
+        const headers = ['Timestamp', 'Event Type', 'Severity', 'Description', 'User', 'IP', 'Endpoint'];
+        const csvRows = [headers.join(',')];
+        
+        res.data.logs.forEach(log => {
+          const row = [
+            new Date(log.createdAt).toISOString(),
+            log.eventType,
+            log.severity,
+            `"${log.description.replace(/"/g, '""')}"`,
+            log.user?.fullName || 'System',
+            log.ip || '',
+            log.endpoint || ''
+          ];
+          csvRows.push(row.join(','));
+        });
+
+        const csvContent = "data:text/csv;charset=utf-8," + csvRows.join("\n");
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", `security_audit_logs_${new Date().toISOString().slice(0,10)}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+    } catch (err) {
+      alert('Failed to export logs: ' + err.message);
+    }
+  });
+
+  // Filter Form Submit
+  document.getElementById('filter-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    currentPage = 1;
+    fetchLogs();
+  });
+
+  // Load on start
+  fetchLogs();
+
+})();
+</script>

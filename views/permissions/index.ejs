@@ -1,0 +1,257 @@
+<!-- Role Permissions Page: views/permissions/index.ejs -->
+<div class="container-fluid py-4">
+  <!-- Page Header -->
+  <div class="page-header mb-4 d-flex justify-content-between align-items-center">
+    <div>
+      <h4 class="fw-bold"><i class="bi bi-person-gear me-2 text-indigo"></i>Role Permissions Matrix</h4>
+      <p class="text-muted small mb-0">Configure access control rules for employee roles across module features</p>
+    </div>
+    <div class="actions">
+      <button id="reset-defaults-btn" class="btn btn-sm btn-outline-danger">
+        <i class="bi bi-arrow-counterclockwise me-1"></i>Reset to Defaults
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Config Card -->
+  <div class="card border-0 shadow-sm bg-dark-card text-white">
+    <div class="card-header border-secondary border-opacity-50 p-0">
+      <!-- Role Tabs -->
+      <ul class="nav nav-tabs nav-fill border-0" id="roleTabs" role="tablist">
+        <li class="nav-item">
+          <button class="nav-link active py-3 text-white" id="tab-company_admin" data-role="company_admin" data-bs-toggle="tab" type="button">
+            <i class="bi bi-briefcase-fill me-1 text-warning"></i>Company Admin
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link py-3 text-white" id="tab-hr" data-role="hr" data-bs-toggle="tab" type="button">
+            <i class="bi bi-person-badge-fill me-1 text-info"></i>HR Manager
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link py-3 text-white" id="tab-finance_manager" data-role="finance_manager" data-bs-toggle="tab" type="button">
+            <i class="bi bi-wallet2 me-1 text-success"></i>Finance Manager
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link py-3 text-white" id="tab-project_manager" data-role="project_manager" data-bs-toggle="tab" type="button">
+            <i class="bi bi-kanban-fill me-1 text-primary"></i>Project Manager
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link py-3 text-white" id="tab-team_lead" data-role="team_lead" data-bs-toggle="tab" type="button">
+            <i class="bi bi-shield-shaded me-1 text-violet"></i>Team Lead
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link py-3 text-white" id="tab-employee" data-role="employee" data-bs-toggle="tab" type="button">
+            <i class="bi bi-people-fill me-1 text-secondary"></i>Employee
+          </button>
+        </li>
+      </ul>
+    </div>
+    
+    <div class="card-body p-4">
+      <div id="permission-saving-indicator" class="alert alert-info d-none">
+        <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+        Saving modifications...
+      </div>
+      <div id="permission-success-indicator" class="alert alert-success d-none">
+        Permission sets successfully updated!
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-dark table-hover align-middle border border-secondary border-opacity-50">
+          <thead>
+            <tr>
+              <th style="width: 40%;">Capability / Resource Context</th>
+              <th style="width: 30%;">Access Switch</th>
+              <th style="width: 30%;">Category</th>
+            </tr>
+          </thead>
+          <tbody id="permissions-matrix-body">
+            <!-- Populated by JavaScript -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Action Footer -->
+      <div class="d-flex justify-content-end gap-3 mt-4">
+        <button id="save-permissions-btn" class="btn btn-indigo px-4 py-2">
+          <i class="bi bi-check-circle-fill me-2"></i>Save Role Permissions
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .bg-dark-card {
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+  .btn-indigo {
+    background-color: #6366f1;
+    color: white;
+  }
+  .btn-indigo:hover {
+    background-color: #4f46e5;
+    color: white;
+  }
+  .nav-tabs .nav-link {
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    font-weight: 500;
+  }
+  .nav-tabs .nav-link.active {
+    background-color: rgba(99, 102, 241, 0.08) !important;
+    border-bottom: 3px solid #6366f1 !important;
+    color: #6366f1 !important;
+  }
+  .form-check-input:checked {
+    background-color: #6366f1;
+    border-color: #6366f1;
+  }
+  .category-badge {
+    font-size: 11px;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-weight: 500;
+    text-transform: uppercase;
+  }
+  .category-badge.finance { background-color: rgba(34, 197, 94, 0.15); color: #4ade80; }
+  .category-badge.hr { background-color: rgba(14, 165, 233, 0.15); color: #38bdf8; }
+  .category-badge.projects { background-color: rgba(168, 85, 247, 0.15); color: #c084fc; }
+  .category-badge.system { background-color: rgba(100, 116, 139, 0.15); color: #94a3b8; }
+</style>
+
+<script>
+(function() {
+  'use strict';
+
+  let permissionsData = {};
+  let currentRole = 'company_admin';
+
+  const CAPABILITY_METADATA = [
+    { key: 'canViewFinance', label: 'View Financial Dashboard & Ledger', category: 'Finance', catClass: 'finance' },
+    { key: 'canManageFinance', label: 'Create Expenses, Salaries, & Ledger entries', category: 'Finance', catClass: 'finance' },
+    { key: 'canViewInvoices', label: 'Access Invoice Directory & Summaries', category: 'Finance', catClass: 'finance' },
+    { key: 'canCreateInvoices', label: 'Generate & Edit Customer Invoices', category: 'Finance', catClass: 'finance' },
+    
+    { key: 'canViewHR', label: 'View Employee Records, Attendance logs & Leave stats', category: 'HR Management', catClass: 'hr' },
+    { key: 'canManageLeaves', label: 'Approve or Reject Employee Leaves', category: 'HR Management', catClass: 'hr' },
+    { key: 'canManageAttendance', label: 'Modify timesheets & clock-in overrides', category: 'HR Management', catClass: 'hr' },
+    { key: 'canViewPayroll', label: 'Access Payroll calculations & Salaries', category: 'HR Management', catClass: 'hr' },
+
+    { key: 'canCreateProjects', label: 'Create Projects & Team Boards', category: 'Project Board', catClass: 'projects' },
+    { key: 'canManageTasks', label: 'Edit, Drag & Drop Tasks & Milestones', category: 'Project Board', catClass: 'projects' },
+    { key: 'canViewAllProjects', label: 'Access all projects outside of team assignment', category: 'Project Board', catClass: 'projects' },
+
+    { key: 'canViewEmployees', label: 'Access Employee Contact Index', category: 'HR Management', catClass: 'hr' },
+    { key: 'canManageEmployees', label: 'Add, Terminate or Lock Employee accounts', category: 'HR Management', catClass: 'hr' },
+    
+    { key: 'canManageAssets', label: 'Track, Allocate & Retire Corporate Hardware', category: 'System Ops', catClass: 'system' },
+    { key: 'canManageInventory', label: 'Manage products stock count & inventory levels', category: 'System Ops', catClass: 'system' },
+
+    { key: 'canViewReports', label: 'Generate Exportable Business Intelligence Reports', category: 'System Ops', catClass: 'system' },
+    { key: 'canManageSettings', label: 'Edit general company details & preferences', category: 'System Ops', catClass: 'system' },
+    { key: 'canManageUsers', label: 'Update accounts & customize system settings', category: 'System Ops', catClass: 'system' },
+    { key: 'canViewAuditLogs', label: 'View Security Compliance Audit Trail', category: 'System Ops', catClass: 'system' }
+  ];
+
+  async function loadPermissions() {
+    try {
+      const res = await window.api.get('/api/permissions');
+      if (res.success) {
+        permissionsData = res.data;
+        renderMatrix();
+      }
+    } catch (err) {
+      alert('Failed to load role permissions: ' + err.message);
+    }
+  }
+
+  function renderMatrix() {
+    const body = document.getElementById('permissions-matrix-body');
+    const rolePerms = permissionsData[currentRole] || {};
+
+    body.innerHTML = CAPABILITY_METADATA.map(cap => {
+      const checked = rolePerms[cap.key] ? 'checked' : '';
+      return `
+        <tr>
+          <td>
+            <div class="fw-semibold text-light">${cap.label}</div>
+            <div class="text-muted small">${cap.key}</div>
+          </td>
+          <td>
+            <div class="form-check form-switch">
+              <input class="form-check-input perm-switch" type="checkbox" data-key="${cap.key}" ${checked}>
+            </div>
+          </td>
+          <td>
+            <span class="category-badge ${cap.catClass}">${cap.category}</span>
+          </td>
+        </tr>`;
+    }).join('');
+  }
+
+  // Handle Tab Switch
+  document.getElementById('roleTabs').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-role]');
+    if (btn) {
+      currentRole = btn.dataset.role;
+      renderMatrix();
+    }
+  });
+
+  // Save Permissions Action
+  document.getElementById('save-permissions-btn').addEventListener('click', async () => {
+    const switchEls = document.querySelectorAll('.perm-switch');
+    const updated = {};
+
+    switchEls.forEach(sw => {
+      updated[sw.dataset.key] = sw.checked;
+    });
+
+    const saving = document.getElementById('permission-saving-indicator');
+    const success = document.getElementById('permission-success-indicator');
+
+    saving.classList.remove('d-none');
+    success.classList.add('d-none');
+
+    try {
+      const res = await window.api.put(`/api/permissions/${currentRole}`, { permissions: updated });
+      if (res.success) {
+        permissionsData[currentRole] = res.data;
+        success.classList.remove('d-none');
+        setTimeout(() => success.classList.add('d-none'), 3000);
+      }
+    } catch (err) {
+      alert('Failed to update permissions: ' + err.message);
+    } finally {
+      saving.classList.add('d-none');
+    }
+  });
+
+  // Reset Permissions Action
+  document.getElementById('reset-defaults-btn').addEventListener('click', async () => {
+    if (confirm('Are you sure you want to reset all role permissions to system defaults?')) {
+      try {
+        const res = await window.api.post('/api/permissions/reset');
+        if (res.success) {
+          permissionsData = res.data;
+          renderMatrix();
+          alert('Permissions successfully reset to defaults.');
+        }
+      } catch (err) {
+        alert('Failed to reset permissions: ' + err.message);
+      }
+    }
+  });
+
+  // Init
+  loadPermissions();
+
+})();
+</script>

@@ -1,0 +1,264 @@
+<!-- views/assets/index.ejs -->
+<link rel="stylesheet" href="/css/pages/modules.css">
+
+<div class="page-header mb-4">
+  <div>
+    <h4><i class="bi bi-laptop me-2"></i>Assets Tracker</h4>
+    <p class="page-subtitle">Track and assign company hardware, licenses, and equipment</p>
+  </div>
+  <div class="page-actions">
+    <div class="input-group search-bar">
+      <span class="input-group-text"><i class="bi bi-search"></i></span>
+      <input type="text" class="form-control" id="asset-search" placeholder="Search assets...">
+    </div>
+    <select class="form-select form-select-sm" id="asset-status-filter" style="width:auto;">
+      <option value="">All Status</option>
+      <option value="available">Available</option>
+      <option value="assigned">Assigned</option>
+      <option value="maintenance">In Maintenance</option>
+      <option value="retired">Retired</option>
+    </select>
+    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addAssetModal">
+      <i class="bi bi-plus-lg me-1"></i>Add Asset
+    </button>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="module-stats-row mb-4">
+  <div class="mod-stat"><span class="mod-stat-val" id="ast-total">—</span><span class="mod-stat-label">Total Assets</span></div>
+  <div class="mod-stat"><span class="mod-stat-val text-success" id="ast-available">—</span><span class="mod-stat-label">Available</span></div>
+  <div class="mod-stat"><span class="mod-stat-val text-primary" id="ast-assigned">—</span><span class="mod-stat-label">Assigned</span></div>
+  <div class="mod-stat"><span class="mod-stat-val text-warning" id="ast-maintenance">—</span><span class="mod-stat-label">Maintenance</span></div>
+</div>
+
+<!-- Assets Table -->
+<div class="data-table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Asset Tag</th>
+        <th>Asset Name</th>
+        <th>Category</th>
+        <th>Serial #</th>
+        <th>Status</th>
+        <th>Assigned To</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="assets-tbody">
+      <tr><td colspan="7" class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary" role="status"></div></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div id="assets-pagination" class="mt-3 d-flex justify-content-end"></div>
+
+<!-- Add Asset Modal -->
+<div class="modal fade" id="addAssetModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content glass-card border-0">
+      <div class="modal-header border-0">
+        <h5 class="modal-title"><i class="bi bi-laptop me-2 text-primary"></i>Add New Asset</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="add-asset-form" novalidate>
+          <div class="mb-3">
+            <label class="form-label">Asset Name *</label>
+            <input type="text" name="name" class="form-control" required placeholder="e.g. MacBook Pro 16">
+          </div>
+          <div class="row g-3">
+            <div class="col-6">
+              <label class="form-label">Category *</label>
+              <select name="category" class="form-select" required>
+                <option value="hardware">Hardware</option>
+                <option value="software">Software / License</option>
+                <option value="furniture">Furniture</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label">Serial Number</label>
+              <input type="text" name="serialNumber" class="form-control">
+            </div>
+            <div class="col-6">
+              <label class="form-label">Purchase Date</label>
+              <input type="date" name="purchaseDate" class="form-control">
+            </div>
+            <div class="col-6">
+              <label class="form-label">Cost ($)</label>
+              <input type="number" name="purchaseCost" class="form-control" placeholder="0">
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer border-0">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" id="save-asset-btn">Save Asset</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Assign Asset Modal -->
+<div class="modal fade" id="assignAssetModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content glass-card border-0">
+      <div class="modal-header border-0">
+        <h5 class="modal-title"><i class="bi bi-person-check me-2 text-success"></i>Assign Asset</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="assign-asset-form">
+          <input type="hidden" id="assign-asset-id">
+          <div class="mb-3">
+            <label class="form-label">Assign To (User ID) *</label>
+            <select id="assign-user-select" class="form-select" required>
+              <option value="">Select Employee...</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Notes</label>
+            <textarea id="assign-notes" class="form-control" rows="2" placeholder="Assignment details..."></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer border-0">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-success" id="confirm-assign-btn">Assign</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  // ── Load Stats ────────────────────────────────────────────────────────
+  async function loadStats() {
+    try {
+      const res = await window.api.get('/api/assets');
+      const total = res.meta?.total || 0;
+      document.getElementById('ast-total').textContent = total;
+
+      const availRes = await window.api.get('/api/assets?status=available&limit=1');
+      document.getElementById('ast-available').textContent = availRes.meta?.total || 0;
+
+      const assignRes = await window.api.get('/api/assets?status=assigned&limit=1');
+      document.getElementById('ast-assigned').textContent = assignRes.meta?.total || 0;
+
+      const maintRes = await window.api.get('/api/assets?status=maintenance&limit=1');
+      document.getElementById('ast-maintenance').textContent = maintRes.meta?.total || 0;
+    } catch {}
+  }
+
+  // ── Load Users for assignment ─────────────────────────────────────────
+  async function loadUsers() {
+    try {
+      const res = await window.api.get('/api/employees?limit=100');
+      const emps = res.data || [];
+      const sel = document.getElementById('assign-user-select');
+      sel.innerHTML = '<option value="">Select Employee...</option>' +
+        emps.map(e => `<option value="${e.user?._id || ''}">${e.user?.fullName || 'EMP'} (${e.employeeId})</option>`).join('');
+    } catch {}
+  }
+
+  // ── Load Assets ───────────────────────────────────────────────────────
+  async function loadAssets(page = 1) {
+    const search = document.getElementById('asset-search').value;
+    const status = document.getElementById('asset-status-filter').value;
+    const tbody = document.getElementById('assets-tbody');
+
+    try {
+      const params = new URLSearchParams({ page, limit: 15, ...(search && {search}), ...(status && {status}) });
+      const res = await window.api.get(`/api/assets?${params}`);
+      const assets = res.data || [];
+
+      if (!assets.length) {
+        tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state py-5"><i class="bi bi-laptop"></i><h6>No assets found</h6></div></td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = assets.map(a => `
+        <tr>
+          <td class="fw-medium">${a.assetTag}</td>
+          <td class="fw-medium">${a.name}</td>
+          <td><span class="badge bg-secondary-subtle text-secondary">${a.category}</span></td>
+          <td>${a.serialNumber || '—'}</td>
+          <td><span class="status-badge ${a.status}">${a.status}</span></td>
+          <td>${a.assignedTo ? 'Assigned' : '—'}</td>
+          <td>
+            ${a.status === 'available' ? `<button class="btn btn-xs btn-success me-1" onclick="openAssignModal('${a._id}')">Assign</button>` : ''}
+            ${a.status === 'assigned' ? `<button class="btn btn-xs btn-warning me-1" onclick="returnAsset('${a._id}')">Return</button>` : ''}
+            <button class="btn btn-xs btn-outline-danger" onclick="deleteAsset('${a._id}')"><i class="bi bi-trash"></i></button>
+          </td>
+        </tr>`).join('');
+    } catch {
+      tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-4">Could not load assets.</td></tr>`;
+    }
+  }
+
+  window.openAssignModal = (id) => {
+    document.getElementById('assign-asset-id').value = id;
+    const modal = new bootstrap.Modal(document.getElementById('assignAssetModal'));
+    modal.show();
+  };
+
+  window.returnAsset = async (id) => {
+    if (!confirm('Mark this asset as returned?')) return;
+    try {
+      await window.api.post(`/api/assets/${id}/return`, { note: 'Returned to storage' });
+      loadAssets(); loadStats();
+    } catch (err) { alert(err.message); }
+  };
+
+  window.deleteAsset = async (id) => {
+    if (!confirm('Delete this asset?')) return;
+    try {
+      await window.api.delete(`/api/assets/${id}`);
+      loadAssets(); loadStats();
+    } catch (err) { alert(err.message); }
+  };
+
+  // ── Save Asset ────────────────────────────────────────────────────────
+  document.getElementById('save-asset-btn')?.addEventListener('click', async () => {
+    const form = document.getElementById('add-asset-form');
+    if (!form.checkValidity()) { form.classList.add('was-validated'); return; }
+    const fd = new FormData(form);
+    try {
+      await window.api.post('/api/assets', Object.fromEntries(fd.entries()));
+      bootstrap.Modal.getInstance(document.getElementById('addAssetModal'))?.hide();
+      form.reset(); loadAssets(); loadStats();
+    } catch (err) { alert(err.message); }
+  });
+
+  // ── Confirm Assignment ────────────────────────────────────────────────
+  document.getElementById('confirm-assign-btn')?.addEventListener('click', async () => {
+    const id = document.getElementById('assign-asset-id').value;
+    const userId = document.getElementById('assign-user-select').value;
+    const notes  = document.getElementById('assign-notes').value;
+    if (!userId) { alert('Please select an employee'); return; }
+
+    try {
+      await window.api.post(`/api/assets/${id}/assign`, { userId, notes });
+      bootstrap.Modal.getInstance(document.getElementById('assignAssetModal'))?.hide();
+      loadAssets(); loadStats();
+    } catch (err) { alert(err.message); }
+  });
+
+  // ── Filters ───────────────────────────────────────────────────────────
+  let searchTimer;
+  document.getElementById('asset-search')?.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => loadAssets(1), 400);
+  });
+  document.getElementById('asset-status-filter')?.addEventListener('change', () => loadAssets(1));
+
+  // ── Init ──────────────────────────────────────────────────────────────
+  loadStats();
+  loadUsers();
+  loadAssets(1);
+})();
+</script>

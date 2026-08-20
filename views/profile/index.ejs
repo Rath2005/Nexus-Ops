@@ -1,0 +1,185 @@
+<!-- views/profile/index.ejs -->
+<link rel="stylesheet" href="/css/pages/modules.css">
+
+<style>
+  .avatar-upload-container {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 16px auto;
+    border-radius: 50%;
+    cursor: pointer;
+    overflow: hidden;
+    border: 4px solid var(--border-color);
+  }
+  .avatar-upload-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .avatar-upload-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    opacity: 0;
+    transition: var(--transition-smooth);
+    font-size: 11px;
+  }
+  .avatar-upload-container:hover .avatar-upload-overlay {
+    opacity: 1;
+  }
+  .avatar-upload-overlay i {
+    font-size: 20px;
+    margin-bottom: 4px;
+  }
+</style>
+
+<div class="page-header mb-4">
+  <div>
+    <h4><i class="bi bi-person-circle me-2"></i>My Profile</h4>
+    <p class="page-subtitle">View and update your personal employee file and job details</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Profile Sidebar/Overview -->
+  <div class="col-xl-4">
+    <div class="chart-card text-center py-4">
+      <div class="avatar-upload-container" id="avatar-container" title="Click to change profile picture">
+        <img id="p-avatar" src="https://api.dicebear.com/7.x/initials/svg?seed=U" onerror="this.src='https://api.dicebear.com/7.x/initials/svg?seed=U'">
+        <div class="avatar-upload-overlay" id="avatar-overlay">
+          <i class="bi bi-camera-fill"></i>
+          <span>Change Photo</span>
+        </div>
+        <div class="spinner-border spinner-border-sm text-light d-none" id="avatar-spinner" style="position:absolute;top:calc(50% - 8px);left:calc(50% - 8px);"></div>
+      </div>
+      <input type="file" id="avatar-input" accept="image/*" class="d-none">
+      
+      <h5 class="fw-bold mb-1" id="p-name">Loading...</h5>
+      <p class="text-muted small mb-2" id="p-designation">—</p>
+      <span class="badge bg-primary-subtle text-primary" id="p-empId">—</span>
+    </div>
+  </div>
+
+  <!-- Profile Details -->
+  <div class="col-xl-8">
+    <div class="chart-card">
+      <div class="chart-header"><h6 class="chart-title"><i class="bi bi-person-badge me-2 text-primary"></i>Personal & Job Details</h6></div>
+      <div class="row g-3 mt-2">
+        <div class="col-md-6"><div class="detail-field"><label>Email Address</label><span id="d-email">—</span></div></div>
+        <div class="col-md-6"><div class="detail-field"><label>Contact Phone</label><span id="d-phone">—</span></div></div>
+        <div class="col-md-6"><div class="detail-field"><label>Department</label><span id="d-dept">—</span></div></div>
+        <div class="col-md-6"><div class="detail-field"><label>Employment Basis</label><span id="d-type">—</span></div></div>
+        <div class="col-md-6"><div class="detail-field"><label>Joining Date</label><span id="d-joining">—</span></div></div>
+        <div class="col-md-6"><div class="detail-field"><label>Manager</label><span id="d-manager">—</span></div></div>
+      </div>
+      <hr>
+      <h6 class="fw-semibold mb-3">Allocated Leave Balance</h6>
+      <div class="row g-2" id="profile-leaves-row">
+        <div class="text-center py-3 text-muted small">Loading leave records...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  async function loadProfile() {
+    try {
+      const res = await window.api.get('/api/employees/my-profile');
+      const e = res.data;
+      if (!e) return;
+      const user = e.user || {};
+
+      document.getElementById('p-name').textContent = user.fullName || 'User';
+      document.getElementById('p-designation').textContent = e.designation || 'Staff Member';
+      document.getElementById('p-empId').textContent = e.employeeId || '—';
+
+      document.getElementById('d-email').textContent = user.email || '—';
+      document.getElementById('d-phone').textContent = user.phone || '—';
+      document.getElementById('d-dept').textContent = e.department?.name || 'N/A';
+      document.getElementById('d-type').textContent = (e.employmentType || '').replace(/_/g,' ');
+      document.getElementById('d-joining').textContent = e.joiningDate ? new Date(e.joiningDate).toLocaleDateString() : 'N/A';
+      document.getElementById('d-manager').textContent = e.reportingManager?.fullName || 'N/A';
+
+      const avatar = user.avatar?.url || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(user.fullName||'U')}`;
+      document.getElementById('p-avatar').src = avatar;
+
+      // Leaves
+      const leavesRow = document.getElementById('profile-leaves-row');
+      if (e.leaveBalance) {
+        leavesRow.innerHTML = Object.entries(e.leaveBalance).map(([k, v]) => `
+          <div class="col-6 col-md-3">
+            <div class="p-3 bg-secondary-subtle rounded text-center text-dark">
+              <div class="fw-bold fs-4">${v}</div>
+              <div class="small text-muted text-capitalize" style="font-weight: 600;">${k}</div>
+            </div>
+          </div>`).join('');
+      } else {
+        leavesRow.innerHTML = '<div class="text-muted small p-2">No leave allocations found.</div>';
+      }
+    } catch {
+      document.getElementById('p-name').textContent = 'Profile Load Failed';
+    }
+  }
+
+  // ── Handle Profile Photo Upload ──────────────────────────────────────────
+  const container = document.getElementById('avatar-container');
+  const fileInput = document.getElementById('avatar-input');
+  const spinner   = document.getElementById('avatar-spinner');
+  const overlay   = document.getElementById('avatar-overlay');
+  const avatarImg = document.getElementById('p-avatar');
+
+  if (container && fileInput) {
+    container.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', async () => {
+      const file = fileInput.files[0];
+      if (!file) return;
+
+      const fd = new FormData();
+      fd.append('avatar', file);
+
+      // Show spinner, hide change photo overlay
+      spinner.classList.remove('d-none');
+      overlay.style.opacity = '0';
+      overlay.style.pointerEvents = 'none';
+
+      try {
+        const res = await window.api.put('/api/employees/my-profile/avatar', fd);
+        const newAvatarUrl = res.data?.url;
+        if (newAvatarUrl) {
+          avatarImg.src = newAvatarUrl;
+          // Sync with sidebar avatar
+          const sidebarAv = document.getElementById('sidebar-avatar');
+          if (sidebarAv) sidebarAv.src = newAvatarUrl;
+          
+          // Update local storage user profile cache
+          const cachedUser = window.auth?.getUser() || {};
+          cachedUser.avatar = { url: newAvatarUrl };
+          localStorage.setItem('opspilot_user', JSON.stringify(cachedUser));
+        }
+      } catch (err) {
+        alert('Failed to upload profile picture: ' + err.message);
+      } finally {
+        spinner.classList.add('d-none');
+        overlay.style.opacity = '';
+        overlay.style.pointerEvents = '';
+        fileInput.value = '';
+      }
+    });
+  }
+
+  // Init
+  loadProfile();
+})();
+</script>

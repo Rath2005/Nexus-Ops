@@ -1,0 +1,14 @@
+const express = require('express');
+const router = express.Router();
+const { protect } = require('../middleware/auth.middleware');
+const { hrAccess } = require('../middleware/role.middleware');
+const attendanceController = require('../controllers/attendance.controller');
+router.use(protect);
+router.get('/', hrAccess, attendanceController.getAllAttendance);
+router.post('/clock-in', attendanceController.clockIn);
+router.post('/clock-out', attendanceController.clockOut);
+router.get('/my-attendance', attendanceController.getMyAttendance);
+router.get('/today', hrAccess, attendanceController.getTodayAttendance);
+router.get('/monthly-report', hrAccess, attendanceController.getMonthlyReport);
+router.put('/:id', hrAccess, attendanceController.updateAttendance);
+module.exports = router;

@@ -1,0 +1,1399 @@
+<!-- views/chat/index.ejs -->
+<link rel="stylesheet" href="/css/pages/modules.css">
+
+<style>
+  /* Premium Matte Black Chat Shell */
+  .chat-wrapper {
+    display: flex;
+    height: calc(100vh - var(--topbar-height) - 100px);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-glass);
+  }
+
+  /* Chat Main Panel */
+  .chat-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: #0d0e12;
+  }
+
+  /* Chat Header */
+  .chat-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border-color);
+    background: var(--bg-card);
+  }
+
+  /* Chat History area */
+  .chat-history {
+    flex: 1;
+    padding: 24px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.08) transparent;
+  }
+
+  /* Chat Input Area */
+  .chat-input-bar {
+    padding: 16px 24px;
+    background: var(--bg-card);
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .chat-input-field {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-color);
+    border-radius: 30px;
+    padding: 12px 20px;
+    color: var(--text-primary);
+    outline: none;
+    transition: var(--transition-smooth);
+    font-size: 14px;
+  }
+
+  .chat-input-field:focus {
+    border-color: var(--primary-400);
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .chat-send-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--accent-gradient);
+    border: none;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+  }
+
+  .chat-send-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 16px rgba(99, 102, 241, 0.4);
+  }
+
+  /* Chat Message Bubble Components */
+  .message-row {
+    display: flex;
+    gap: 12px;
+    max-width: 75%;
+    align-self: flex-start;
+  }
+
+  .message-row.mine {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+  }
+
+  .chat-msg-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--border-color);
+    flex-shrink: 0;
+  }
+
+  .message-bubble {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    border-top-left-radius: 4px;
+    padding: 12px 16px;
+    color: var(--text-primary);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .message-row.mine .message-bubble {
+    background: rgba(99, 102, 241, 0.12);
+    border-color: rgba(99, 102, 241, 0.2);
+    border-radius: 18px;
+    border-top-right-radius: 4px;
+    border-top-left-radius: 18px;
+  }
+
+  .msg-sender-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary-400);
+  }
+
+  .message-row.mine .msg-sender-name {
+    color: #a855f7;
+    text-align: right;
+  }
+
+  .msg-text {
+    font-size: 14px;
+    line-height: 1.5;
+    word-break: break-word;
+  }
+
+  .msg-time {
+    font-size: 10px;
+    color: var(--text-muted);
+    align-self: flex-end;
+    margin-top: 2px;
+  }
+
+  /* Members Sidebar Panel */
+  .chat-sidebar {
+    width: 240px;
+    border-left: 1px solid var(--border-color);
+    background: var(--bg-card);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sidebar-header-title {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border-color);
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--text-primary);
+  }
+
+  .members-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .member-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    transition: var(--transition-smooth);
+  }
+
+  .member-item:hover {
+    background: var(--bg-hover);
+  }
+
+  .member-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .member-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* File Upload Preview Bar */
+  .file-preview-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 24px;
+    background: rgba(20, 21, 26, 0.9);
+    border-top: 1px solid var(--border-color);
+    backdrop-filter: blur(10px);
+    gap: 12px;
+  }
+
+  .file-preview-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-primary);
+    font-size: 13px;
+  }
+
+  .file-preview-icon {
+    font-size: 20px;
+    color: var(--primary-400);
+  }
+
+  .file-preview-cancel {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 16px;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+  }
+
+  .file-preview-cancel:hover {
+    color: #ef4444;
+    transform: scale(1.1);
+  }
+
+  /* File Attachment Message Card */
+  .file-attachment-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-top: 6px;
+    min-width: 240px;
+    max-width: 320px;
+    transition: var(--transition-smooth);
+  }
+
+  .file-attachment-card:hover {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+
+  .file-card-icon {
+    font-size: 28px;
+    line-height: 1;
+  }
+
+  .file-card-details {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .file-card-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .file-card-size {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .file-card-download {
+    color: var(--primary-400);
+    font-size: 18px;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .file-card-download:hover {
+    background: rgba(99, 102, 241, 0.15);
+    color: #ffffff;
+    transform: scale(1.05);
+  }
+
+  .chat-image-preview {
+    max-width: 100%;
+    max-height: 200px;
+    border-radius: 8px;
+    margin-top: 6px;
+    object-fit: cover;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    cursor: pointer;
+  }
+
+  /* Voice Call UI Sticky Panel */
+  .voice-call-panel {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 24px;
+    background: rgba(15, 17, 23, 0.95);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(12px);
+    gap: 16px;
+    z-index: 10;
+  }
+
+  .voice-status-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .voice-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 8px #10b981;
+    animation: voicePulse 1.5s infinite;
+  }
+
+  @keyframes voicePulse {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+    70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  }
+
+  .voice-status-text {
+    font-size: 13px;
+    font-weight: 600;
+    color: #10b981;
+  }
+
+  .voice-participants-list {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    overflow-x: auto;
+    padding: 2px 4px;
+    scrollbar-width: none;
+  }
+
+  .voice-participants-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .voice-peer {
+    position: relative;
+    width: 36px;
+    height: 36px;
+  }
+
+  .voice-peer-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .voice-peer-avatar.speaking {
+    border-color: #10b981;
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.8);
+    transform: scale(1.08);
+  }
+
+  .voice-peer-mute-badge {
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #ef4444;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    border: 1px solid #0d0e12;
+  }
+
+  .voice-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .voice-ctrl-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    color: #ffffff;
+  }
+
+  .voice-ctrl-btn.btn-mute {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .voice-ctrl-btn.btn-mute:hover {
+    background: rgba(255, 255, 255, 0.15);
+  }
+
+  .voice-ctrl-btn.btn-mute.muted {
+    background: #ef4444;
+    color: #ffffff;
+    box-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
+  }
+
+  .voice-ctrl-btn.btn-hangup {
+    background: #dc3545;
+  }
+
+  .voice-ctrl-btn.btn-hangup:hover {
+    background: #bd2130;
+    transform: scale(1.05);
+    box-shadow: 0 0 10px rgba(220, 53, 69, 0.4);
+  }
+
+  .chat-attach-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+  }
+
+  .chat-attach-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-primary);
+  }
+
+  /* Message Bubble Wrapper and Reactions CSS */
+  .message-bubble-wrapper {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .message-row.mine .message-bubble-wrapper {
+    align-items: flex-end;
+  }
+
+  .msg-actions-hover {
+    position: absolute;
+    right: 0;
+    top: -24px;
+    background: #1f2937;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 2px 6px;
+    display: none;
+    gap: 6px;
+    z-index: 5;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+  }
+
+  .message-row:hover .msg-actions-hover {
+    display: flex;
+  }
+
+  .message-row.mine .msg-actions-hover {
+    right: auto;
+    left: 0;
+  }
+
+  .action-emoji-btn {
+    cursor: pointer;
+    font-size: 14px;
+    transition: transform 0.1s;
+  }
+
+  .action-emoji-btn:hover {
+    transform: scale(1.2);
+  }
+
+  .reaction-pill {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 2px 8px;
+    font-size: 11px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 4px;
+    transition: all 0.2s;
+  }
+
+  .reaction-pill:hover {
+    background: rgba(99, 102, 241, 0.1);
+    border-color: rgba(99, 102, 241, 0.2);
+  }
+
+  .reaction-pill.mine {
+    background: rgba(99, 102, 241, 0.15);
+    border-color: rgba(99, 102, 241, 0.3);
+  }
+</style>
+
+<div class="chat-wrapper">
+  <!-- Chat Main Panel -->
+  <div class="chat-main">
+    <div class="chat-header-bar">
+      <div>
+        <h6 class="mb-0 text-white"><i class="bi bi-chat-dots me-2 text-primary"></i>Company General Channel</h6>
+        <small class="text-muted">Chat with everyone in your team in real-time</small>
+      </div>
+      <div class="d-flex align-items-center">
+        <button id="voice-call-btn" class="btn btn-outline-success rounded-pill btn-sm d-flex align-items-center gap-2 px-3 py-2">
+          <i class="bi bi-telephone-fill"></i>
+          <span>Join Voice Call</span>
+        </button>
+        <button id="ai-summary-btn" class="btn btn-outline-indigo rounded-pill btn-sm d-flex align-items-center gap-2 px-3 py-2 ms-2" data-bs-toggle="modal" data-bs-target="#aiSummaryModal">
+          <i class="bi bi-stars"></i>
+          <span>AI Summary</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Voice Call Session Banner -->
+    <div class="voice-call-panel" id="voice-call-panel">
+      <div class="voice-status-container">
+        <div class="voice-status-dot"></div>
+        <span class="voice-status-text">Voice Connected</span>
+      </div>
+      <div class="voice-participants-list" id="voice-participants-list">
+        <!-- Peer avatars injected dynamically -->
+      </div>
+      <div class="voice-controls">
+        <button class="voice-ctrl-btn btn-mute" id="voice-mute-btn" title="Mute/Unmute Mic">
+          <i class="bi bi-mic-fill" id="voice-mute-icon"></i>
+        </button>
+        <button class="voice-ctrl-btn btn-mute" id="voice-camera-btn" title="Turn Camera On/Off">
+          <i class="bi bi-camera-video-off-fill" id="voice-camera-icon"></i>
+        </button>
+        <button class="voice-ctrl-btn btn-hangup" id="voice-hangup-btn" title="Leave Voice Call">
+          <i class="bi bi-telephone-x-fill"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- AI Summary Modal -->
+    <div class="modal fade" id="aiSummaryModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content bg-dark border-secondary text-white">
+          <div class="modal-header border-secondary">
+            <h5 class="modal-title"><i class="bi bi-stars text-indigo me-2"></i>AI Conversation Summary</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body" id="ai-summary-body" style="max-height: 450px; overflow-y: auto;">
+            <div class="d-flex align-items-center justify-content-center py-5 text-muted" id="ai-summary-loading">
+              <div class="spinner-border spinner-border-sm text-indigo me-2" role="status"></div>
+              <span>Analyzing conversation history via Gemini...</span>
+            </div>
+          </div>
+          <div class="modal-footer border-secondary">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-indigo" id="copy-summary-btn"><i class="bi bi-clipboard me-1"></i>Copy Summary</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat Messages area -->
+    <div class="chat-history" id="chat-history">
+      <div class="text-center py-5" id="chat-loading">
+        <div class="spinner-border text-primary" role="status"></div>
+        <p class="mt-3 text-muted">Loading messages...</p>
+      </div>
+    </div>
+
+    <!-- File Preview Zone -->
+    <div class="file-preview-bar" id="file-preview-bar">
+      <div class="file-preview-info">
+        <i class="bi bi-file-earmark-arrow-up file-preview-icon"></i>
+        <span id="file-preview-name">filename.pdf</span>
+        <span id="file-preview-size" class="text-muted ms-2">(1.2 MB)</span>
+      </div>
+      <button class="file-preview-cancel" id="file-preview-cancel" title="Remove file">
+        <i class="bi bi-x-circle-fill"></i>
+      </button>
+    </div>
+
+    <!-- Input bar -->
+    <div class="chat-input-bar">
+      <label for="chat-file-input" class="chat-attach-btn" title="Attach Document" id="chat-attach-label">
+        <i class="bi bi-paperclip"></i>
+      </label>
+      <input type="file" id="chat-file-input" class="d-none" accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,image/*">
+      <input type="text" class="chat-input-field" id="chat-input" placeholder="Type a message..." autocomplete="off">
+      <button class="chat-send-btn" id="chat-send-btn" aria-label="Send message">
+        <i class="bi bi-send-fill"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Members Sidebar Panel -->
+  <div class="chat-sidebar d-none d-md-flex">
+    <div class="sidebar-header-title">
+      <i class="bi bi-people me-2"></i>Active Members
+    </div>
+    <div class="members-list" id="members-list">
+      <div class="text-center py-4 text-muted small">Loading members...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+  const historyContainer = document.getElementById('chat-history');
+  const inputField = document.getElementById('chat-input');
+  const sendBtn = document.getElementById('chat-send-btn');
+  const membersContainer = document.getElementById('members-list');
+  const user = window.auth?.getUser() || {};
+
+  // File Upload Elements
+  const fileInput = document.getElementById('chat-file-input');
+  const previewBar = document.getElementById('file-preview-bar');
+  const previewName = document.getElementById('file-preview-name');
+  const previewSize = document.getElementById('file-preview-size');
+  const previewCancel = document.getElementById('file-preview-cancel');
+  let selectedFile = null;
+
+  // Voice Call Elements
+  const voiceCallBtn = document.getElementById('voice-call-btn');
+  const voicePanel = document.getElementById('voice-call-panel');
+  const voiceParticipantsList = document.getElementById('voice-participants-list');
+  const voiceMuteBtn = document.getElementById('voice-mute-btn');
+  const voiceMuteIcon = document.getElementById('voice-mute-icon');
+  const voiceCameraBtn = document.getElementById('voice-camera-btn');
+  const voiceCameraIcon = document.getElementById('voice-camera-icon');
+  const voiceHangupBtn = document.getElementById('voice-hangup-btn');
+
+  // WebRTC & Audio/Video State
+  let localStream = null;
+  let peerConnections = {};
+  let isVoiceJoined = false;
+  let localMuted = false;
+  let localCameraOn = false;
+  let activeAnalyzers = {};
+  const companyRoomId = `voice:${user.company || 'general'}`;
+  const rtcConfig = {
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'stun:stun2.l.google.com:19302' }
+    ]
+  };
+
+  function formatTime(dateStr) {
+    const d = new Date(dateStr);
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function formatBytes(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  }
+
+  const quickEmojis = ['👍', '❤️', '😂', '😮', '😢', '🎉'];
+
+  function getReadTicks(msg) {
+    if (!msg.readBy || msg.readBy.length === 0) {
+      return '<i class="bi bi-check text-muted" title="Delivered"></i>';
+    }
+    return '<i class="bi bi-check-all text-primary" title="Seen"></i>';
+  }
+
+  function renderReactions(container, msgId, reactions = []) {
+    if (!container) return;
+    container.innerHTML = '';
+    reactions.forEach(group => {
+      const isMine = group.users.some(u => (u._id || u).toString() === user.id);
+      const pill = document.createElement('span');
+      pill.className = `reaction-pill ${isMine ? 'mine' : ''}`;
+      pill.innerHTML = `<span>${group.emoji}</span> <span class="fw-bold">${group.users.length}</span>`;
+      pill.addEventListener('click', () => window._toggleChatReaction(msgId, group.emoji));
+      container.appendChild(pill);
+    });
+  }
+
+  window._toggleChatReaction = async function(msgId, emoji) {
+    try {
+      const res = await window.api.post(`/api/chat/${msgId}/reactions`, { emoji });
+      if (res.success) {
+        const container = document.getElementById(`reactions-${msgId}`);
+        if (container) renderReactions(container, msgId, res.data.reactions);
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  function renderMessage(msg) {
+    const isMine = msg.sender?._id === user.id || msg.sender === user.id;
+    const avatar = msg.sender?.avatar?.url || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(msg.sender?.fullName || 'U')}`;
+    const name = msg.sender?.fullName || 'Team Member';
+    const time = formatTime(msg.createdAt);
+
+    let fileHTML = '';
+    if (msg.fileUrl) {
+      const isImg = msg.fileType && msg.fileType.startsWith('image/');
+      if (isImg) {
+        fileHTML = `<a href="${msg.fileUrl}" target="_blank"><img src="${msg.fileUrl}" class="chat-image-preview" alt="shared image"></a>`;
+      } else {
+        let iconClass = 'bi-file-earmark-fill text-secondary';
+        if (msg.fileType) {
+          if (msg.fileType.includes('pdf')) iconClass = 'bi-file-earmark-pdf-fill text-danger';
+          else if (msg.fileType.includes('sheet') || msg.fileType.includes('excel')) iconClass = 'bi-file-earmark-excel-fill text-success';
+          else if (msg.fileType.includes('word') || msg.fileType.includes('document')) iconClass = 'bi-file-earmark-word-fill text-primary';
+          else if (msg.fileType.includes('text') || msg.fileType.includes('csv')) iconClass = 'bi-file-earmark-text-fill text-info';
+        }
+        const sizeStr = msg.fileSize ? formatBytes(msg.fileSize) : '';
+        fileHTML = `
+          <div class="file-attachment-card">
+            <i class="bi ${iconClass} file-card-icon"></i>
+            <div class="file-card-details">
+              <span class="file-card-name" title="${msg.fileName || 'Shared Document'}">${msg.fileName || 'Shared Document'}</span>
+              <span class="file-card-size">${sizeStr}</span>
+            </div>
+            <a href="${msg.fileUrl}" target="_blank" download="${msg.fileName || ''}" class="file-card-download" title="Download file">
+              <i class="bi bi-download"></i>
+            </a>
+          </div>`;
+      }
+    }
+
+    // Reaction pills markup
+    let reactionHTML = `<div class="reactions-container mt-1 d-flex flex-wrap gap-1" id="reactions-${msg._id}"></div>`;
+
+    setTimeout(() => {
+      const container = document.getElementById(`reactions-${msg._id}`);
+      if (container) renderReactions(container, msg._id, msg.reactions);
+    }, 0);
+
+    return `
+      <div class="message-row ${isMine ? 'mine' : ''}" id="msg-${msg._id}">
+        <img src="${avatar}" alt="${name}" class="chat-msg-avatar" onerror="this.src='https://api.dicebear.com/7.x/initials/svg?seed=U'">
+        <div class="message-bubble-wrapper">
+          <div class="msg-actions-hover">
+            ${quickEmojis.map(emoji => `<span class="action-emoji-btn" onclick="window._toggleChatReaction('${msg._id}', '${emoji}')">${emoji}</span>`).join('')}
+          </div>
+          <div class="message-bubble">
+            <span class="msg-sender-name">${name}</span>
+            ${msg.message ? `<span class="msg-text">${msg.message}</span>` : ''}
+            ${fileHTML}
+            <div class="d-flex align-items-center justify-content-between mt-1">
+              <span class="msg-time">${time}</span>
+              <span class="msg-read-status ms-1">${isMine ? getReadTicks(msg) : ''}</span>
+            </div>
+            ${reactionHTML}
+          </div>
+        </div>
+      </div>`;
+  }
+
+  async function loadMessages() {
+    try {
+      const res = await window.api.get('/api/chat');
+      const messages = res.data || [];
+      document.getElementById('chat-loading')?.remove();
+      
+      if (!messages.length) {
+        historyContainer.innerHTML = `<div class="text-center py-5 text-muted" id="chat-empty"><i class="bi bi-chat-left-dots fs-1 d-block mb-3"></i>No messages yet. Send a message to start!</div>`;
+        return;
+      }
+
+      historyContainer.innerHTML = messages.map(renderMessage).join('');
+      scrollToBottom();
+
+      // Mark all incoming messages as read
+      messages.forEach(msg => {
+        const isMine = msg.sender?._id === user.id || msg.sender === user.id;
+        if (!isMine) {
+          window.api.post(`/api/chat/${msg._id}/read`).catch(() => {});
+        }
+      });
+    } catch {
+      historyContainer.innerHTML = `<div class="text-center py-5 text-danger">Failed to load chat history.</div>`;
+    }
+  }
+
+  async function loadMembers() {
+    try {
+      const res = await window.api.get('/api/employees?limit=100');
+      const members = res.data || [];
+      if (!members.length) {
+        membersContainer.innerHTML = `<div class="text-center py-4 text-muted small">No active team members.</div>`;
+        return;
+      }
+
+      membersContainer.innerHTML = members.map(m => {
+        const u = m.user || {};
+        const name = u.fullName || 'Team Member';
+        const avatar = u.avatar?.url || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name)}`;
+        return `
+          <div class="member-item">
+            <img src="${avatar}" alt="${name}" class="member-avatar" onerror="this.src='https://api.dicebear.com/7.x/initials/svg?seed=U'">
+            <span class="member-name" title="${name}">${name}</span>
+          </div>`;
+      }).join('');
+    } catch {
+      membersContainer.innerHTML = `<div class="text-center py-4 text-danger small">Failed to load members.</div>`;
+    }
+  }
+
+  function scrollToBottom() {
+    historyContainer.scrollTop = historyContainer.scrollHeight;
+  }
+
+  // Document Sharing Event Handlers
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+
+    const allowedExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.pdf', '.doc', '.docx', '.xls', '.xlsx', '.txt', '.csv'];
+    const ext = '.' + file.name.split('.').pop().toLowerCase();
+    if (!allowedExtensions.includes(ext)) {
+      alert('Selected file type is not supported in chat.');
+      fileInput.value = '';
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      alert('File size exceeds 10MB limit.');
+      fileInput.value = '';
+      return;
+    }
+
+    selectedFile = file;
+    previewName.textContent = file.name;
+    previewSize.textContent = `(${formatBytes(file.size)})`;
+    previewBar.style.display = 'flex';
+  });
+
+  previewCancel.addEventListener('click', clearFileSelection);
+
+  function clearFileSelection() {
+    selectedFile = null;
+    fileInput.value = '';
+    previewBar.style.display = 'none';
+  }
+
+  async function sendMessage() {
+    const text = inputField.value.trim();
+    if (!text && !selectedFile) return;
+
+    inputField.value = '';
+    const tempFile = selectedFile;
+    clearFileSelection();
+
+    try {
+      let fileData = null;
+
+      if (tempFile) {
+        const formData = new FormData();
+        formData.append('document', tempFile);
+        
+        const uploadRes = await window.api.post('/api/chat/upload', formData, {
+          headers: {
+            'Content-Type': 'multipart/form-data'
+          }
+        });
+        
+        if (uploadRes.success && uploadRes.data) {
+          fileData = uploadRes.data;
+        } else {
+          throw new Error('Upload failed');
+        }
+      }
+
+      await window.api.post('/api/chat', {
+        message: text,
+        fileUrl: fileData ? fileData.url : null,
+        fileName: fileData ? fileData.name : null,
+        fileType: fileData ? fileData.type : null,
+        fileSize: fileData ? fileData.size : null,
+      });
+
+    } catch (err) {
+      alert('Failed to send message: ' + (err.response?.data?.message || err.message));
+    }
+  }
+
+  // Bind input actions
+  sendBtn.addEventListener('click', sendMessage);
+  inputField.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  // WebRTC Client implementation
+  function addPeerToUI(id, name, avatarUrl, isMuted) {
+    let peerEl = document.getElementById(`voice-peer-${id}`);
+    if (peerEl) return;
+
+    const avatar = avatarUrl || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name)}`;
+
+    peerEl = document.createElement('div');
+    peerEl.className = 'voice-peer';
+    peerEl.id = `voice-peer-${id}`;
+    peerEl.title = name;
+    peerEl.innerHTML = `
+      <video class="voice-peer-avatar d-none" id="voice-video-${id}" autoplay playsinline style="object-fit: cover; width: 36px; height: 36px; border-radius: 50%;"></video>
+      <img src="${avatar}" alt="${name}" class="voice-peer-avatar" id="voice-avatar-${id}" onerror="this.src='https://api.dicebear.com/7.x/initials/svg?seed=U'">
+      <div class="voice-peer-mute-badge" id="voice-mute-badge-${id}" style="${isMuted ? '' : 'display: none;'}">
+        <i class="bi bi-mic-mute-fill"></i>
+      </div>
+    `;
+    voiceParticipantsList.appendChild(peerEl);
+  }
+
+  function updatePeerMuteUI(id, isMuted) {
+    const badge = document.getElementById(`voice-mute-badge-${id}`);
+    if (badge) {
+      badge.style.display = isMuted ? 'flex' : 'none';
+    }
+  }
+
+  function setupVolumeAnalyzer(id, stream) {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      const source = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      source.connect(analyser);
+
+      const bufferLength = analyser.frequencyBinCount;
+      const dataArray = new Uint8Array(bufferLength);
+
+      function checkVolume() {
+        if (!isVoiceJoined || !activeAnalyzers[id]) {
+          ctx.close();
+          return;
+        }
+
+        analyser.getByteFrequencyData(dataArray);
+        let sum = 0;
+        for (let i = 0; i < bufferLength; i++) {
+          sum += dataArray[i];
+        }
+        const average = sum / bufferLength;
+
+        const avatarEl = document.getElementById(`voice-avatar-${id}`);
+        if (avatarEl) {
+          if (average > 15) {
+            avatarEl.classList.add('speaking');
+          } else {
+            avatarEl.classList.remove('speaking');
+          }
+        }
+
+        requestAnimationFrame(checkVolume);
+      }
+
+      activeAnalyzers[id] = { ctx, analyser, checkVolume };
+      checkVolume();
+    } catch (e) {
+      console.warn('[VolumeAnalyzer] Failed to setup volume analyzer', e);
+    }
+  }
+
+  function createPeerConnection(peerSocketId, isInitiator) {
+    if (peerConnections[peerSocketId]) {
+      return peerConnections[peerSocketId];
+    }
+
+    const pc = new RTCPeerConnection(rtcConfig);
+    peerConnections[peerSocketId] = pc;
+
+    if (localStream) {
+      localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+    }
+
+    pc.onicecandidate = (event) => {
+      if (event.candidate && window.socket?.socket) {
+        window.socket.socket.emit('voice:signal', {
+          to: peerSocketId,
+          signal: { candidate: event.candidate }
+        });
+      }
+    };
+
+    pc.onconnectionstatechange = () => {
+      if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
+        cleanupPeer(peerSocketId);
+      }
+    };
+
+    pc.ontrack = (event) => {
+      const remoteStream = event.streams[0];
+      playRemoteStream(peerSocketId, remoteStream);
+    };
+
+    return pc;
+  }
+
+  function playRemoteStream(peerSocketId, remoteStream) {
+    let audio = document.getElementById(`audio-${peerSocketId}`);
+    if (audio) audio.remove();
+
+    audio = document.createElement('audio');
+    audio.id = `audio-${peerSocketId}`;
+    audio.srcObject = remoteStream;
+    audio.autoplay = true;
+    audio.style.display = 'none';
+    document.body.appendChild(audio);
+    
+    // Attach video stream if there are video tracks
+    const videoEl = document.getElementById(`voice-video-${peerSocketId}`);
+    if (videoEl) {
+      videoEl.srcObject = remoteStream;
+    }
+
+    setupVolumeAnalyzer(peerSocketId, remoteStream);
+  }
+
+  function cleanupPeer(peerSocketId) {
+    if (peerConnections[peerSocketId]) {
+      peerConnections[peerSocketId].close();
+      delete peerConnections[peerSocketId];
+    }
+    if (activeAnalyzers[peerSocketId]) {
+      activeAnalyzers[peerSocketId] = null;
+      delete activeAnalyzers[peerSocketId];
+    }
+    const audio = document.getElementById(`audio-${peerSocketId}`);
+    if (audio) audio.remove();
+
+    const peerUi = document.getElementById(`voice-peer-${peerSocketId}`);
+    if (peerUi) peerUi.remove();
+  }
+
+  function leaveVoiceCall() {
+    if (!isVoiceJoined) return;
+    
+    if (localStream) {
+      localStream.getTracks().forEach(track => track.stop());
+      localStream = null;
+    }
+
+    if (window.socket?.socket) {
+      window.socket.socket.emit('voice:leave', { roomId: companyRoomId });
+    }
+
+    Object.keys(peerConnections).forEach(cleanupPeer);
+    peerConnections = {};
+
+    if (activeAnalyzers['local']) {
+      activeAnalyzers['local'] = null;
+      delete activeAnalyzers['local'];
+    }
+
+    voiceParticipantsList.innerHTML = '';
+    voicePanel.style.display = 'none';
+    isVoiceJoined = false;
+
+    localMuted = false;
+    localCameraOn = false;
+    voiceMuteBtn.classList.remove('muted');
+    voiceMuteIcon.className = 'bi bi-mic-fill';
+    voiceCameraBtn.classList.remove('muted');
+    voiceCameraIcon.className = 'bi bi-camera-video-off-fill';
+
+    voiceCallBtn.disabled = false;
+    voiceCallBtn.innerHTML = '<i class="bi bi-telephone-fill"></i><span>Join Voice Call</span>';
+  }
+
+  // Voice controls
+  voiceCallBtn.addEventListener('click', async () => {
+    if (isVoiceJoined) return;
+    
+    try {
+      voiceCallBtn.disabled = true;
+      voiceCallBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span> Joining...';
+      
+      localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+      // Disable video by default
+      localStream.getVideoTracks().forEach(t => t.enabled = false);
+      
+      voicePanel.style.display = 'flex';
+      
+      const name = user.fullName || (user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : 'Me');
+      const avatar = user.avatar?.url || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name)}`;
+      addPeerToUI('local', name, avatar, false);
+      
+      const localVideo = document.getElementById('voice-video-local');
+      if (localVideo) {
+        localVideo.srcObject = localStream;
+        localVideo.muted = true; // don't hear yourself
+      }
+
+      setupVolumeAnalyzer('local', localStream);
+
+      if (window.socket?.socket) {
+        window.socket.socket.emit('voice:join', { roomId: companyRoomId });
+      }
+      isVoiceJoined = true;
+      
+      voiceCallBtn.innerHTML = '<i class="bi bi-telephone-inbound-fill text-success"></i><span>Connected to Voice</span>';
+    } catch (err) {
+      alert('Could not access microphone. Please verify browser permissions.');
+      voiceCallBtn.disabled = false;
+      voiceCallBtn.innerHTML = '<i class="bi bi-telephone-fill"></i><span>Join Voice Call</span>';
+      console.error('[WebRTC] Microphone permission denied or capture error', err);
+    }
+  });
+
+  voiceMuteBtn.addEventListener('click', () => {
+    if (!isVoiceJoined || !localStream) return;
+
+    localMuted = !localMuted;
+    localStream.getAudioTracks().forEach(track => {
+      track.enabled = !localMuted;
+    });
+
+    if (localMuted) {
+      voiceMuteBtn.classList.add('muted');
+      voiceMuteIcon.className = 'bi bi-mic-mute-fill';
+    } else {
+      voiceMuteBtn.classList.remove('muted');
+      voiceMuteIcon.className = 'bi bi-mic-fill';
+    }
+
+    updatePeerMuteUI('local', localMuted);
+
+    if (window.socket?.socket) {
+      window.socket.socket.emit('voice:mute-state', {
+        roomId: companyRoomId,
+        muted: localMuted
+      });
+    }
+  });
+
+  voiceCameraBtn.addEventListener('click', () => {
+    if (!isVoiceJoined || !localStream) return;
+
+    localCameraOn = !localCameraOn;
+    localStream.getVideoTracks().forEach(track => {
+      track.enabled = localCameraOn;
+    });
+
+    if (localCameraOn) {
+      voiceCameraBtn.classList.remove('muted');
+      voiceCameraIcon.className = 'bi bi-camera-video-fill text-success';
+    } else {
+      voiceCameraBtn.classList.add('muted');
+      voiceCameraIcon.className = 'bi bi-camera-video-off-fill';
+    }
+
+    const myAvatar = document.getElementById('voice-avatar-local');
+    const myVideo = document.getElementById('voice-video-local');
+    if (localCameraOn) {
+      myAvatar?.classList.add('d-none');
+      myVideo?.classList.remove('d-none');
+    } else {
+      myAvatar?.classList.remove('d-none');
+      myVideo?.classList.add('d-none');
+    }
+
+    if (window.socket?.socket) {
+      window.socket.socket.emit('voice:camera-state', {
+        roomId: companyRoomId,
+        camera: localCameraOn
+      });
+    }
+  });
+
+  voiceHangupBtn.addEventListener('click', leaveVoiceCall);
+
+  // Listen for real-time messages & voice calls via socket client
+  function setupSocketListener() {
+    if (window.socket?.socket) {
+      const socket = window.socket.socket;
+
+      socket.off('chat:message');
+      socket.on('chat:message', (msg) => {
+        document.getElementById('chat-empty')?.remove();
+        historyContainer.insertAdjacentHTML('beforeend', renderMessage(msg));
+        scrollToBottom();
+
+        // Mark incoming messages as read
+        const isMine = msg.sender?._id === user.id || msg.sender === user.id;
+        if (!isMine) {
+          window.api.post(`/api/chat/${msg._id}/read`).catch(() => {});
+        }
+      });
+
+      socket.off('chat:reaction-update');
+      socket.on('chat:reaction-update', ({ messageId, reactions }) => {
+        const container = document.getElementById(`reactions-${messageId}`);
+        if (container) {
+          renderReactions(container, messageId, reactions);
+        }
+      });
+
+      socket.off('chat:read-receipt');
+      socket.on('chat:read-receipt', ({ messageId, userId, readAt }) => {
+        const msgRow = document.getElementById(`msg-${messageId}`);
+        if (msgRow && msgRow.classList.contains('mine')) {
+          const tickContainer = msgRow.querySelector('.msg-read-status');
+          if (tickContainer) {
+            tickContainer.innerHTML = '<i class="bi bi-check-all text-primary" title="Seen"></i>';
+          }
+        }
+      });
+
+      // Voice call signaling events
+      socket.off('voice:current-users');
+      socket.on('voice:current-users', async (users) => {
+        users.forEach(u => {
+          addPeerToUI(u.socketId, u.user.fullName, u.user.avatar?.url, u.muted);
+          createPeerConnection(u.socketId, true);
+        });
+
+        // Trigger offer creation for each user
+        for (const u of users) {
+          const pc = peerConnections[u.socketId];
+          if (pc) {
+            try {
+              const offer = await pc.createOffer();
+              await pc.setLocalDescription(offer);
+              socket.emit('voice:signal', {
+                to: u.socketId,
+                signal: { sdp: pc.localDescription }
+              });
+            } catch (err) {
+              console.error('[WebRTC] Offer creation failed', err);
+            }
+          }
+        }
+      });
+
+      socket.off('voice:user-joined');
+      socket.on('voice:user-joined', (peer) => {
+        addPeerToUI(peer.socketId, peer.user.fullName, peer.user.avatar?.url, peer.muted);
+        if (peer.camera) {
+           const av = document.getElementById(`voice-avatar-${peer.socketId}`);
+           const vi = document.getElementById(`voice-video-${peer.socketId}`);
+           if (av && vi) { av.classList.add('d-none'); vi.classList.remove('d-none'); }
+        }
+      });
+
+      socket.off('voice:signal');
+      socket.on('voice:signal', async ({ from, signal }) => {
+        const pc = createPeerConnection(from, false);
+        if (signal.sdp) {
+          try {
+            await pc.setRemoteDescription(new RTCSessionDescription(signal.sdp));
+            if (signal.sdp.type === 'offer') {
+              const answer = await pc.createAnswer();
+              await pc.setLocalDescription(answer);
+              socket.emit('voice:signal', {
+                to: from,
+                signal: { sdp: pc.localDescription }
+              });
+            }
+          } catch (err) {
+            console.error('[WebRTC] Set remote description failed', err);
+          }
+        } else if (signal.candidate) {
+          try {
+            await pc.addIceCandidate(new RTCIceCandidate(signal.candidate));
+          } catch (err) {
+            console.error('[WebRTC] Add ICE candidate failed', err);
+          }
+        }
+      });
+
+      socket.off('voice:mute-state-change');
+      socket.on('voice:mute-state-change', ({ socketId, muted }) => {
+        updatePeerMuteUI(socketId, muted);
+      });
+
+      socket.off('voice:camera-state-change');
+      socket.on('voice:camera-state-change', ({ socketId, camera }) => {
+        const av = document.getElementById(`voice-avatar-${socketId}`);
+        const vi = document.getElementById(`voice-video-${socketId}`);
+        if (av && vi) {
+          if (camera) {
+            av.classList.add('d-none');
+            vi.classList.remove('d-none');
+          } else {
+            av.classList.remove('d-none');
+            vi.classList.add('d-none');
+          }
+        }
+      });
+
+      socket.off('voice:user-left');
+      socket.on('voice:user-left', ({ socketId }) => {
+        cleanupPeer(socketId);
+      });
+    } else {
+      setTimeout(setupSocketListener, 1000);
+    }
+  }
+
+  // AI Summary Logic
+  const aiSummaryBtn = document.getElementById('ai-summary-btn');
+  const aiSummaryBody = document.getElementById('ai-summary-body');
+  const copySummaryBtn = document.getElementById('copy-summary-btn');
+
+  aiSummaryBtn?.addEventListener('click', async () => {
+    aiSummaryBody.innerHTML = `
+      <div class="d-flex align-items-center justify-content-center py-5 text-muted" id="ai-summary-loading">
+        <div class="spinner-border spinner-border-sm text-indigo me-2" role="status"></div>
+        <span>Summarizing conversation history via Gemini...</span>
+      </div>`;
+    
+    try {
+      const res = await window.api.post('/api/ai/summarize-chat');
+      if (res.success && res.data.summary) {
+        aiSummaryBody.innerHTML = `<div class="ai-summary-content text-light">${res.data.summary}</div>`;
+      } else {
+        aiSummaryBody.innerHTML = `<p class="text-muted">No messages to summarize.</p>`;
+      }
+    } catch (err) {
+      aiSummaryBody.innerHTML = `<p class="text-danger small">Failed to generate AI summary: ${err.message || 'Gemini API not configured.'}</p>`;
+    }
+  });
+
+  copySummaryBtn?.addEventListener('click', () => {
+    const content = aiSummaryBody.innerText || aiSummaryBody.textContent || '';
+    navigator.clipboard.writeText(content).then(() => {
+      const origText = copySummaryBtn.innerHTML;
+      copySummaryBtn.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i>Copied!';
+      setTimeout(() => copySummaryBtn.innerHTML = origText, 2000);
+    });
+  });
+
+  // Initialize page components
+  loadMessages();
+  loadMembers();
+  setupSocketListener();
+})();
+</script>

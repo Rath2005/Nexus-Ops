@@ -1,0 +1,102 @@
+<!-- views/notifications/index.ejs -->
+<link rel="stylesheet" href="/css/pages/modules.css">
+
+<div class="page-header mb-4">
+  <div>
+    <h4><i class="bi bi-bell-fill me-2"></i>All Notifications</h4>
+    <p class="page-subtitle">Roster of alerts, updates, system logs and tasks activity</p>
+  </div>
+  <div class="page-actions">
+    <button class="btn btn-outline-secondary btn-sm" id="mark-all-read-btn">
+      <i class="bi bi-check-all me-1"></i>Mark All Read
+    </button>
+  </div>
+</div>
+
+<div class="chart-card">
+  <div class="activity-feed" id="notif-full-list">
+    <div class="text-center py-5"><div class="spinner-border text-primary" role="status"></div></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  async function loadNotifications() {
+    const list = document.getElementById('notif-full-list');
+    try {
+      const res = await window.api.get('/api/notifications?limit=50');
+      const items = res.data || [];
+
+      if (!items.length) {
+        list.innerHTML = `<div class="empty-state py-5">
+          <i class="bi bi-bell-slash fs-1 d-block mb-3 opacity-50"></i>
+          <h6>No notifications found</h6>
+          <p class="text-muted small">You are all caught up!</p>
+        </div>`;
+        return;
+      }
+
+      list.innerHTML = items.map(n => {
+        const statusClass = n.isRead ? 'text-muted' : 'fw-bold text-primary';
+        const icon = n.type === 'alert' ? 'bi-exclamation-triangle-fill' : 'bi-info-circle-fill';
+        const color = n.type === 'alert' ? 'rose' : 'info';
+        
+        return `
+          <div class="activity-item d-flex align-items-center justify-content-between p-3 border-bottom ${n.isRead ? '' : 'bg-secondary-subtle'}">
+            <div class="d-flex align-items-center gap-3">
+              <div class="activity-icon ${color}"><i class="bi ${icon}"></i></div>
+              <div>
+                <p class="activity-text ${statusClass} mb-0">${n.title || n.message}</p>
+                ${n.message && n.title ? `<span class="text-muted small">${n.message}</span>` : ''}
+              </div>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+              <span class="activity-time">${new Date(n.createdAt).toLocaleString()}</span>
+              ${!n.isRead ? `<button class="btn btn-xs btn-success" onclick="markRead('${n._id}')">Read</button>` : ''}
+              <button class="btn btn-xs btn-outline-danger" onclick="deleteNotif('${n._id}')"><i class="bi bi-trash"></i></button>
+            </div>
+          </div>`;
+      }).join('');
+    } catch {
+      list.innerHTML = '<div class="text-muted small p-4 text-center">Failed to load notifications list.</div>';
+    }
+  }
+
+  window.markRead = async (id) => {
+    try {
+      await window.api.patch(`/api/notifications/${id}/read`);
+      loadNotifications();
+      // Dispatch global notification update if socket listener exists
+      if (window.dispatchEvent) {
+        window.dispatchEvent(new Event('notificationsUpdated'));
+      }
+    } catch (err) { alert(err.message); }
+  };
+
+  window.deleteNotif = async (id) => {
+    if (!confirm('Delete this notification?')) return;
+    try {
+      await window.api.delete(`/api/notifications/${id}`);
+      loadNotifications();
+      if (window.dispatchEvent) {
+        window.dispatchEvent(new Event('notificationsUpdated'));
+      }
+    } catch (err) { alert(err.message); }
+  };
+
+  document.getElementById('mark-all-read-btn')?.addEventListener('click', async () => {
+    try {
+      await window.api.patch('/api/notifications/mark-all-read');
+      loadNotifications();
+      if (window.dispatchEvent) {
+        window.dispatchEvent(new Event('notificationsUpdated'));
+      }
+    } catch (err) { alert(err.message); }
+  });
+
+  // Init
+  loadNotifications();
+})();
+</script>

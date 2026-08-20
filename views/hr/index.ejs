@@ -1,0 +1,403 @@
+<!-- views/hr/index.ejs -->
+<link rel="stylesheet" href="/css/pages/modules.css">
+
+<div class="page-header mb-4">
+  <div><h4><i class="bi bi-person-lines-fill me-2"></i>Human Resources</h4>
+    <p class="page-subtitle">Leaves, attendance, payroll & recruitment</p>
+  </div>
+  <div class="page-actions">
+    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#applyLeaveModal"><i class="bi bi-calendar-plus me-1"></i>Apply Leave</button>
+    <button class="btn btn-outline-secondary btn-sm" id="clock-in-btn"><i class="bi bi-clock me-1"></i>Clock In</button>
+    <button class="btn btn-outline-danger btn-sm" id="clock-out-btn"><i class="bi bi-clock-history me-1"></i>Clock Out</button>
+  </div>
+</div>
+
+<!-- HR Stats -->
+<div class="module-stats-row mb-4">
+  <div class="mod-stat"><span class="mod-stat-val" id="hr-present">—</span><span class="mod-stat-label">Present Today</span></div>
+  <div class="mod-stat"><span class="mod-stat-val text-warning" id="hr-pending-leaves">—</span><span class="mod-stat-label">Pending Leaves</span></div>
+  <div class="mod-stat"><span class="mod-stat-val text-primary" id="hr-open-jobs">—</span><span class="mod-stat-label">Open Positions</span></div>
+  <div class="mod-stat"><span class="mod-stat-val" id="hr-total-leaves">—</span><span class="mod-stat-label">Total Leaves</span></div>
+</div>
+
+<!-- Tabs -->
+<ul class="nav nav-tabs mb-4" id="hr-tabs">
+  <li class="nav-item"><a class="nav-link active" data-tab="leaves" href="#">Leave Requests</a></li>
+  <li class="nav-item"><a class="nav-link" data-tab="attendance" href="#">Attendance</a></li>
+  <li class="nav-item"><a class="nav-link" data-tab="payroll" href="#">Payroll</a></li>
+  <li class="nav-item"><a class="nav-link" data-tab="recruitment" href="#">Recruitment</a></li>
+</ul>
+
+<!-- Leaves Tab -->
+<div id="tab-leaves">
+  <div class="d-flex gap-2 mb-3">
+    <select class="form-select form-select-sm" id="leave-status-filter" style="width:auto;">
+      <option value="">All Status</option>
+      <option value="pending">Pending</option>
+      <option value="approved">Approved</option>
+      <option value="rejected">Rejected</option>
+    </select>
+    <select class="form-select form-select-sm" id="leave-type-filter" style="width:auto;">
+      <option value="">All Types</option>
+      <option value="annual">Annual</option>
+      <option value="sick">Sick</option>
+      <option value="casual">Casual</option>
+      <option value="maternity">Maternity</option>
+      <option value="unpaid">Unpaid</option>
+    </select>
+  </div>
+  <div class="data-table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Employee</th><th>Leave Type</th><th>From</th><th>To</th><th>Days</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="leaves-tbody">
+        <tr><td colspan="7" class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary" role="status"></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Attendance Tab -->
+<div id="tab-attendance" style="display:none;">
+  <div class="d-flex gap-2 mb-3">
+    <input type="date" class="form-control form-control-sm" id="att-date-filter" style="width:auto;" value="<%= new Date().toISOString().split('T')[0] %>">
+    <button class="btn btn-sm btn-outline-primary" id="load-att-btn"><i class="bi bi-search me-1"></i>Load</button>
+  </div>
+  <div class="data-table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Employee</th><th>Date</th><th>Status</th><th>Clock In</th><th>Clock Out</th><th>Hours</th></tr></thead>
+      <tbody id="att-tbody">
+        <tr><td colspan="6" class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary" role="status"></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Payroll Tab -->
+<div id="tab-payroll" style="display:none;">
+  <div class="d-flex justify-content-between mb-3">
+    <div class="d-flex gap-2">
+      <select class="form-select form-select-sm" id="payroll-month" style="width:auto;">
+        <% ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].forEach((m,i) => { %>
+          <option value="<%= i+1 %>" <%= (new Date().getMonth() === i) ? 'selected' : '' %>><%= m %></option>
+        <% }) %>
+      </select>
+      <select class="form-select form-select-sm" id="payroll-year" style="width:auto;">
+        <% for(let y = new Date().getFullYear(); y >= new Date().getFullYear()-3; y--) { %>
+          <option value="<%= y %>"><%= y %></option>
+        <% } %>
+      </select>
+    </div>
+    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addPayrollModal"><i class="bi bi-plus me-1"></i>Add Record</button>
+  </div>
+  <div class="data-table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Employee</th><th>Basic Salary</th><th>Allowances</th><th>Deductions</th><th>Net Pay</th><th>Status</th></tr></thead>
+      <tbody id="payroll-tbody">
+        <tr><td colspan="6" class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary" role="status"></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Recruitment Tab -->
+<div id="tab-recruitment" style="display:none;">
+  <div class="d-flex justify-content-end mb-3">
+    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addJobModal"><i class="bi bi-plus me-1"></i>Post Job</button>
+  </div>
+  <div class="row g-3" id="jobs-grid">
+    <div class="col-12 text-center py-4"><div class="spinner-border spinner-border-sm text-primary" role="status"></div></div>
+  </div>
+</div>
+
+<!-- Apply Leave Modal -->
+<div class="modal fade" id="applyLeaveModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content glass-card border-0">
+      <div class="modal-header border-0">
+        <h5 class="modal-title"><i class="bi bi-calendar-plus me-2 text-primary"></i>Apply for Leave</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="leave-form" novalidate>
+          <div class="mb-3"><label class="form-label">Leave Type *</label>
+            <select name="leaveType" class="form-select" required>
+              <option value="annual">Annual Leave</option>
+              <option value="sick">Sick Leave</option>
+              <option value="casual">Casual Leave</option>
+              <option value="maternity">Maternity Leave</option>
+              <option value="paternity">Paternity Leave</option>
+              <option value="unpaid">Unpaid Leave</option>
+            </select>
+          </div>
+          <div class="row g-3">
+            <div class="col-6"><label class="form-label">From Date *</label><input type="date" name="startDate" class="form-control" required></div>
+            <div class="col-6"><label class="form-label">To Date *</label><input type="date" name="endDate" class="form-control" required></div>
+          </div>
+          <div class="mt-3"><label class="form-label">Reason *</label><textarea name="reason" class="form-control" rows="3" required placeholder="Reason for leave..."></textarea></div>
+        </form>
+      </div>
+      <div class="modal-footer border-0">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" id="submit-leave-btn">Submit Application</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Post Job Modal -->
+<div class="modal fade" id="addJobModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content glass-card border-0">
+      <div class="modal-header border-0">
+        <h5 class="modal-title"><i class="bi bi-briefcase me-2 text-success"></i>Post Job Opening</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="job-form" novalidate>
+          <div class="row g-3">
+            <div class="col-md-8"><label class="form-label">Job Title *</label><input type="text" name="title" class="form-control" required></div>
+            <div class="col-md-4"><label class="form-label">Department</label><input type="text" name="department" class="form-control"></div>
+            <div class="col-md-6"><label class="form-label">Employment Type</label>
+              <select name="employmentType" class="form-select"><option>Full Time</option><option>Part Time</option><option>Contract</option><option>Intern</option></select>
+            </div>
+            <div class="col-md-6"><label class="form-label">Location</label><input type="text" name="location" class="form-control" placeholder="Remote / City"></div>
+            <div class="col-md-6"><label class="form-label">Salary Range</label><input type="text" name="salaryRange" class="form-control" placeholder="$50k - $80k"></div>
+            <div class="col-md-6"><label class="form-label">Closing Date</label><input type="date" name="closingDate" class="form-control"></div>
+            <div class="col-12"><label class="form-label">Description *</label><textarea name="description" class="form-control" rows="4" required></textarea></div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer border-0">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-success" id="save-job-btn">Post Job</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+  const fmt = n => new Intl.NumberFormat('en-US', { style:'currency', currency:'USD', maximumFractionDigits:0 }).format(n||0);
+  const daysBetween = (a, b) => Math.ceil((new Date(b) - new Date(a)) / 86400000) + 1;
+
+  const user = window.auth?.getUser();
+  const isEmployee = user && user.role === 'employee';
+
+  // If regular employee, hide tabs and customize page layout
+  if (isEmployee) {
+    // Hide tabs other than leaves
+    document.querySelectorAll('#hr-tabs .nav-link').forEach(link => {
+      if (link.dataset.tab !== 'leaves') {
+        link.parentElement.style.display = 'none';
+      }
+    });
+    // Adjust stats cards labels
+    const statsRow = document.querySelector('.module-stats-row');
+    if (statsRow) {
+      const stats = statsRow.querySelectorAll('.mod-stat');
+      if (stats.length === 4) {
+        stats[0].querySelector('.mod-stat-label').textContent = 'Annual Balance';
+        stats[1].querySelector('.mod-stat-label').textContent = 'Sick Balance';
+        stats[2].querySelector('.mod-stat-label').textContent = 'Casual Balance';
+        stats[3].querySelector('.mod-stat-label').textContent = 'Unpaid Taken';
+      }
+    }
+  }
+
+  async function loadSummary() {
+    try {
+      if (isEmployee) {
+        const res = await window.api.get('/api/employees/my-profile');
+        const bal = res.data?.leaveBalance || {};
+        document.getElementById('hr-present').textContent       = bal.annual !== undefined ? bal.annual : '—';
+        document.getElementById('hr-pending-leaves').textContent = bal.sick !== undefined ? bal.sick : '—';
+        document.getElementById('hr-open-jobs').textContent     = bal.casual !== undefined ? bal.casual : '—';
+        document.getElementById('hr-total-leaves').textContent  = bal.unpaid !== undefined ? bal.unpaid : '—';
+      } else {
+        const res = await window.api.get('/api/hr/summary');
+        const d = res.data;
+        document.getElementById('hr-present').textContent       = d.presentToday || 0;
+        document.getElementById('hr-pending-leaves').textContent = d.pendingLeaves || 0;
+        document.getElementById('hr-open-jobs').textContent     = d.openJobs || 0;
+        document.getElementById('hr-total-leaves').textContent  = d.totalLeaves || 0;
+      }
+    } catch {}
+  }
+
+  async function loadLeaves() {
+    const status    = document.getElementById('leave-status-filter').value;
+    const leaveType = document.getElementById('leave-type-filter').value;
+    const tbody = document.getElementById('leaves-tbody');
+    try {
+      const params = new URLSearchParams({ limit: 20, ...(status&&{status}), ...(leaveType&&{leaveType}) });
+      const url = isEmployee ? `/api/leaves/my-leaves?${params}` : `/api/hr/leaves?${params}`;
+      const res = await window.api.get(url);
+      const leaves = res.data || [];
+      if (!leaves.length) { tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state py-4"><i class="bi bi-calendar-x"></i><h6>No leave requests</h6></div></td></tr>`; return; }
+      tbody.innerHTML = leaves.map(l => {
+        const emp  = l.employee?.user || user; // Fallback to current user if employee populates differently
+        const name = isEmployee ? user.fullName : (emp.fullName || l.employee?.employeeId || '—');
+        const days = daysBetween(l.startDate, l.endDate);
+        
+        let actionBtn = '—';
+        if (l.status === 'pending') {
+          if (isEmployee) {
+            actionBtn = `<button class="btn btn-xs btn-outline-danger" onclick="cancelLeave('${l._id}')">Cancel</button>`;
+          } else {
+            actionBtn = `
+              <button class="btn btn-xs btn-success me-1" onclick="handleLeave('${l._id}','approved')">Approve</button>
+              <button class="btn btn-xs btn-danger" onclick="handleLeave('${l._id}','rejected')">Reject</button>`;
+          }
+        }
+
+        return `<tr>
+          <td class="fw-medium">${name}</td>
+          <td><span class="badge bg-info-subtle text-info">${l.leaveType}</span></td>
+          <td>${l.startDate ? new Date(l.startDate).toLocaleDateString() : '—'}</td>
+          <td>${l.endDate   ? new Date(l.endDate).toLocaleDateString()   : '—'}</td>
+          <td>${days} day${days > 1 ? 's' : ''}</td>
+          <td><span class="status-badge ${l.status}">${l.status}</span></td>
+          <td>${actionBtn}</td>
+        </tr>`;
+      }).join('');
+    } catch { tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-4">Could not load leaves.</td></tr>`; }
+  }
+
+  window.handleLeave = async (id, status) => {
+    try { await window.api.patch(`/api/hr/leaves/${id}/approve`, { status }); loadLeaves(); loadSummary(); }
+    catch (err) { alert(err.message); }
+  };
+
+  window.cancelLeave = async (id) => {
+    if (!confirm('Are you sure you want to cancel this leave application?')) return;
+    try { await window.api.patch(`/api/hr/leaves/${id}/cancel`); loadLeaves(); loadSummary(); }
+    catch (err) { alert(err.message); }
+  };
+
+  async function loadAttendance() {
+    const date  = document.getElementById('att-date-filter').value;
+    const tbody = document.getElementById('att-tbody');
+    try {
+      const res  = await window.api.get(`/api/hr/attendance?date=${date}&limit=50`);
+      const recs = res.data || [];
+      if (!recs.length) { tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state py-4"><i class="bi bi-clock"></i><h6>No attendance records for this date</h6></div></td></tr>`; return; }
+      tbody.innerHTML = recs.map(r => {
+        const emp = r.employee?.user || {};
+        const cin  = r.checkIn  ? new Date(r.checkIn).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : '—';
+        const cout = r.checkOut ? new Date(r.checkOut).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : '—';
+        const hrs  = r.checkIn && r.checkOut ? ((new Date(r.checkOut) - new Date(r.checkIn)) / 3600000).toFixed(1) + 'h' : '—';
+        return `<tr>
+          <td class="fw-medium">${emp.fullName || '—'}</td>
+          <td>${new Date(r.date).toLocaleDateString()}</td>
+          <td><span class="status-badge ${r.status}">${r.status}</span></td>
+          <td>${cin}</td><td>${cout}</td><td>${hrs}</td>
+        </tr>`;
+      }).join('');
+    } catch { tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">Could not load attendance.</td></tr>`; }
+  }
+
+  async function loadPayroll() {
+    const month = document.getElementById('payroll-month').value;
+    const year  = document.getElementById('payroll-year').value;
+    const tbody = document.getElementById('payroll-tbody');
+    try {
+      const res  = await window.api.get(`/api/hr/payroll?month=${month}&year=${year}&limit=20`);
+      const recs = res.data || [];
+      if (!recs.length) { tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state py-4"><i class="bi bi-cash-stack"></i><h6>No payroll records for this period</h6></div></td></tr>`; return; }
+      tbody.innerHTML = recs.map(r => `
+        <tr>
+          <td class="fw-medium">${r.employee?.user?.fullName || '—'}</td>
+          <td>${fmt(r.basicSalary)}</td>
+          <td class="text-success">+${fmt(r.totalAllowances||0)}</td>
+          <td class="text-danger">-${fmt(r.totalDeductions||0)}</td>
+          <td class="fw-bold">${fmt(r.netSalary)}</td>
+          <td><span class="status-badge ${r.status||'pending'}">${r.status||'pending'}</span></td>
+        </tr>`).join('');
+    } catch { tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">Could not load payroll.</td></tr>`; }
+  }
+
+  async function loadJobs() {
+    const grid = document.getElementById('jobs-grid');
+    try {
+      const res  = await window.api.get('/api/hr/jobs?limit=20');
+      const jobs = res.data || [];
+      if (!jobs.length) { grid.innerHTML = `<div class="col-12"><div class="empty-state py-5"><i class="bi bi-briefcase"></i><h6>No open positions</h6></div></div>`; return; }
+      grid.innerHTML = jobs.map(j => `
+        <div class="col-md-4">
+          <div class="chart-card">
+            <div class="chart-header">
+              <div><h6 class="chart-title">${j.title}</h6><p class="chart-subtitle">${j.department||''} ${j.location?'· '+j.location:''}</p></div>
+              <span class="status-badge ${j.status||'open'}">${j.status||'open'}</span>
+            </div>
+            <div class="mt-3 d-flex flex-wrap gap-2">
+              ${j.employmentType ? `<span class="badge bg-secondary-subtle text-secondary">${j.employmentType}</span>` : ''}
+              ${j.salaryRange    ? `<span class="badge bg-success-subtle text-success"><i class="bi bi-currency-dollar"></i>${j.salaryRange}</span>` : ''}
+            </div>
+            <p class="small text-muted mt-2">${(j.description||'').substring(0,100)}${(j.description||'').length>100?'...':''}</p>
+            ${j.closingDate ? `<p class="small text-muted"><i class="bi bi-calendar3 me-1"></i>Closes: ${new Date(j.closingDate).toLocaleDateString()}</p>` : ''}
+          </div>
+        </div>`).join('');
+    } catch { grid.innerHTML = `<div class="col-12 text-center text-muted py-4">Could not load jobs.</div>`; }
+  }
+
+  // Clock In/Out
+  document.getElementById('clock-in-btn')?.addEventListener('click', async () => {
+    try { await window.api.post('/api/hr/attendance/clock-in', {}); alert('✅ Clocked in!'); loadSummary(); }
+    catch (err) { alert(err.message); }
+  });
+  document.getElementById('clock-out-btn')?.addEventListener('click', async () => {
+    try { await window.api.post('/api/hr/attendance/clock-out', {}); alert('✅ Clocked out!'); }
+    catch (err) { alert(err.message); }
+  });
+
+  // Submit Leave
+  document.getElementById('submit-leave-btn')?.addEventListener('click', async () => {
+    const form = document.getElementById('leave-form');
+    if (!form.checkValidity()) { form.classList.add('was-validated'); return; }
+    const fd = new FormData(form);
+    try {
+      await window.api.post('/api/hr/leaves', Object.fromEntries(fd.entries()));
+      bootstrap.Modal.getInstance(document.getElementById('applyLeaveModal'))?.hide();
+      form.reset(); loadLeaves(); loadSummary();
+    } catch (err) { alert(err.message); }
+  });
+
+  // Post Job
+  document.getElementById('save-job-btn')?.addEventListener('click', async () => {
+    const form = document.getElementById('job-form');
+    if (!form.checkValidity()) { form.classList.add('was-validated'); return; }
+    const fd = new FormData(form);
+    try {
+      await window.api.post('/api/hr/jobs', Object.fromEntries(fd.entries()));
+      bootstrap.Modal.getInstance(document.getElementById('addJobModal'))?.hide();
+      form.reset(); loadJobs();
+    } catch (err) { alert(err.message); }
+  });
+
+  // Tab navigation
+  document.querySelectorAll('#hr-tabs .nav-link').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      document.querySelectorAll('#hr-tabs .nav-link').forEach(l => l.classList.remove('active'));
+      link.classList.add('active');
+      ['leaves','attendance','payroll','recruitment'].forEach(t => document.getElementById(`tab-${t}`).style.display = 'none');
+      const tab = link.dataset.tab;
+      document.getElementById(`tab-${tab}`).style.display = 'block';
+      if (tab==='attendance')  loadAttendance();
+      if (tab==='payroll')     loadPayroll();
+      if (tab==='recruitment') loadJobs();
+    });
+  });
+
+  document.getElementById('load-att-btn')?.addEventListener('click', loadAttendance);
+  document.getElementById('leave-status-filter')?.addEventListener('change', loadLeaves);
+  document.getElementById('leave-type-filter')?.addEventListener('change', loadLeaves);
+
+  loadSummary();
+  loadLeaves();
+})();
+</script>
+
+<%- include('chatbot') %>
+
