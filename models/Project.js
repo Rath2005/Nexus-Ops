@@ -21,6 +21,11 @@ const ProjectSchema = new mongoose.Schema(
       trim: true,
       uppercase: true,
     },
+    slug: {
+      type: String,
+      lowercase: true,
+      trim: true,
+    },
     description: {
       type: String,
       maxlength: [2000, 'Description cannot exceed 2000 characters'],
@@ -144,10 +149,32 @@ ProjectSchema.virtual('isOverdue').get(function () {
   return this.status !== 'completed' && this.endDate < new Date();
 });
 
+// ── Pre-save: Auto-generate slug from name ────────────────────────────────
+ProjectSchema.pre('save', async function (next) {
+  if (this.isModified('name') || !this.slug) {
+    let base = this.name
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '');
+
+    let slug = base;
+    let counter = 1;
+    const ProjectModel = this.constructor;
+    while (await ProjectModel.findOne({ slug, company: this.company, _id: { $ne: this._id } })) {
+      slug = `${base}-${counter}`;
+      counter++;
+    }
+    this.slug = slug;
+  }
+  next();
+});
+
 // ── Indexes ────────────────────────────────────────────────────────────────
 ProjectSchema.index({ company: 1, status: 1 });
 ProjectSchema.index({ company: 1, manager: 1 });
 ProjectSchema.index({ company: 1, endDate: 1 });
 ProjectSchema.index({ 'team.user': 1 });
+ProjectSchema.index({ company: 1, slug: 1 });
 
 module.exports = mongoose.model('Project', ProjectSchema);

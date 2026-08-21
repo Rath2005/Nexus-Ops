@@ -24,6 +24,11 @@ const InventoryItemSchema = new mongoose.Schema(
       trim: true,
       uppercase: true,
     },
+    slug: {
+      type: String,
+      lowercase: true,
+      trim: true,
+    },
     category: {
       type: String,
       enum: ['stationery', 'furniture', 'electronics', 'cleaning', 'pantry', 'safety', 'other'],
@@ -82,7 +87,29 @@ InventoryItemSchema.virtual('stockValue').get(function () {
   return parseFloat((this.currentStock * this.unitCost).toFixed(2));
 });
 
+// ── Pre-save: Auto-generate slug from name ────────────────────────────────
+InventoryItemSchema.pre('save', async function (next) {
+  if (this.isModified('name') || !this.slug) {
+    let base = this.name
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '');
+
+    let slug = base;
+    let counter = 1;
+    const InventoryItemModel = this.constructor;
+    while (await InventoryItemModel.findOne({ slug, company: this.company, _id: { $ne: this._id } })) {
+      slug = `${base}-${counter}`;
+      counter++;
+    }
+    this.slug = slug;
+  }
+  next();
+});
+
 InventoryItemSchema.index({ company: 1, sku: 1 }, { sparse: true });
 InventoryItemSchema.index({ company: 1, category: 1 });
+InventoryItemSchema.index({ company: 1, category: 1, slug: 1 });
 
 module.exports = mongoose.model('InventoryItem', InventoryItemSchema);

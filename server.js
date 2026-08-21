@@ -43,6 +43,7 @@ const { errorHandler, notFound } = require('./middleware/error.middleware');
 // ── Route Imports ───────────────────────────────────────────────────────────
 const routes = require('./routes/index');
 const pageRoutes = require('./routes/pages.routes');
+const urlNormalize = require('./middleware/urlNormalize.middleware');
 
 // ── Initialize Express App ──────────────────────────────────────────────────
 const app = express();
@@ -135,6 +136,9 @@ app.set('layout', 'layouts/main'); // Default layout
 app.use(expressLayouts);
 app.set('layout extractScripts', false);
 app.set('layout extractStyles', false);
+
+// ── URL Normalization & Pretty URLs ──────────────────────────────────────────
+app.use(urlNormalize);
 
 // ── 8. Static Files ───────────────────────────────────────────────────────────
 const staticMaxAge = process.env.NODE_ENV === 'production' ? '1d' : 0;

@@ -13,6 +13,10 @@ const { protectPage } = require('../middleware/auth.middleware');
 const { authorizePage } = require('../middleware/role.middleware');
 const { ROLES } = require('../config/constants');
 
+const User = require('../models/User');
+const Project = require('../models/Project');
+const InventoryItem = require('../models/InventoryItem');
+
 // ── Layout Selector Middleware ────────────────────────────────────────────────
 // Auth pages use the 'auth' layout; all other pages use 'main'.
 function setAuthLayout(req, res, next) {
@@ -40,9 +44,7 @@ router.get('/auth/reset-password',  setAuthLayout, (req, res) => {
 // ── Main App Pages (protected server-side & client-side) ─────────────
 router.get('/dashboard',            protectPage, setMainLayout, (req, res) => res.render('dashboard/index',      { title: 'Dashboard – OpsPilot' }));
 router.get('/employees',            protectPage, setMainLayout, (req, res) => res.render('employees/index',      { title: 'Employees – OpsPilot' }));
-router.get('/employees/:id',        protectPage, setMainLayout, (req, res) => res.render('employees/detail',     { title: 'Employee Detail – OpsPilot' }));
 router.get('/projects',             protectPage, setMainLayout, (req, res) => res.render('projects/index',       { title: 'Projects – OpsPilot' }));
-router.get('/projects/:id',         protectPage, setMainLayout, (req, res) => res.render('projects/detail',      { title: 'Project Detail – OpsPilot' }));
 router.get('/finance',              protectPage, authorizePage(ROLES.SUPER_ADMIN, ROLES.COMPANY_ADMIN, ROLES.FINANCE_MANAGER), setMainLayout, (req, res) => res.render('finance/index', { title: 'Finance – OpsPilot' }));
 router.get('/assets',               protectPage, authorizePage(ROLES.SUPER_ADMIN, ROLES.COMPANY_ADMIN), setMainLayout, (req, res) => res.render('assets/index',         { title: 'Assets – OpsPilot' }));
 router.get('/inventory',            protectPage, authorizePage(ROLES.SUPER_ADMIN, ROLES.COMPANY_ADMIN), setMainLayout, (req, res) => res.render('inventory/index',      { title: 'Inventory – OpsPilot' }));
@@ -60,6 +62,95 @@ router.get('/permissions',          protectPage, authorizePage(ROLES.SUPER_ADMIN
 
 // ── Direct Messages ───────────────────────────────────────────────────────
 router.get('/dm',                   protectPage, setMainLayout, (req, res) => res.render('dm/index',            { title: 'Direct Messages – OpsPilot' }));
+
+// ── Hierarchical Page Routes & Slugs ──────────────────────────────────────────
+// 1. Project settings: `/:username/:projectSlug/settings`
+router.get('/:username/:projectSlug/settings', protectPage, setMainLayout, async (req, res, next) => {
+  try {
+    const user = await User.findOne({ username: req.params.username });
+    if (!user) {
+      return next();
+    }
+    const project = await Project.findOne({ slug: req.params.projectSlug, company: user.company });
+    if (!project) {
+      return next();
+    }
+    res.render('projects/detail', { 
+      title: `${project.name} Settings – OpsPilot`, 
+      project,
+      view: 'settings'
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// 2. Project Detail: `/:username/:projectSlug`
+router.get('/:username/:projectSlug', protectPage, setMainLayout, async (req, res, next) => {
+  try {
+    const user = await User.findOne({ username: req.params.username });
+    if (!user) {
+      return next();
+    }
+    const project = await Project.findOne({ slug: req.params.projectSlug, company: user.company })
+      .populate('manager', 'firstName lastName email avatar')
+      .populate({
+        path: 'teams',
+        populate: {
+          path: 'lead',
+          select: 'firstName lastName email'
+        }
+      });
+    if (!project) {
+      return next();
+    }
+    res.render('projects/detail', { 
+      title: `${project.name} – OpsPilot`, 
+      project 
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// 3. Employee/User profile: `/:username`
+router.get('/:username', protectPage, setMainLayout, async (req, res, next) => {
+  try {
+    const user = await User.findOne({ username: req.params.username });
+    if (!user) {
+      return next();
+    }
+    res.render('employees/detail', { 
+      title: `${user.fullName} – OpsPilot`, 
+      targetUser: user 
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// 4. Inventory item category / item slug: `/inventory/:category/:itemSlug`
+router.get('/inventory/:category/:itemSlug', protectPage, setMainLayout, async (req, res, next) => {
+  try {
+    const item = await InventoryItem.findOne({ 
+      category: req.params.category, 
+      slug: req.params.itemSlug,
+      company: req.companyId
+    })
+    .populate('preferredVendor', 'name email')
+    .populate('branch', 'name');
+    
+    if (!item) {
+      return next();
+    }
+    res.render('inventory/detail', { 
+      title: `${item.name} – OpsPilot`, 
+      item 
+    });
+  } catch (err) {
+    next(err);
+  }
+});
 
 // ── 404 Page ──────────────────────────────────────────────────────────────────
 router.get('*', (req, res) => {

@@ -4,12 +4,22 @@
  */
 'use strict';
 
+const mongoose = require('mongoose');
 const asyncHandler = require('../middleware/asyncHandler');
 const { sendSuccess, sendError } = require('../utils/apiResponse');
 const { paginate } = require('../utils/pagination');
 const Project   = require('../models/Project');
 const Task      = require('../models/Task');
 const Milestone = require('../models/Milestone');
+
+// Helper to resolve project ID from ID or slug
+async function resolveProjectId(paramId, companyId) {
+  if (mongoose.Types.ObjectId.isValid(paramId)) {
+    return paramId;
+  }
+  const project = await Project.findOne({ slug: paramId, company: companyId }).select('_id');
+  return project ? project._id : null;
+}
 
 // ── List Projects ─────────────────────────────────────────────────────────────
 exports.getAllProjects = asyncHandler(async (req, res) => {
@@ -33,15 +43,18 @@ exports.createProject = asyncHandler(async (req, res) => {
 
 // ── Get Single Project ────────────────────────────────────────────────────────
 exports.getProject = asyncHandler(async (req, res) => {
-  const project = await Project.findOne({ _id: req.params.id, company: req.companyId })
+  const projectId = await resolveProjectId(req.params.id, req.companyId);
+  if (!projectId) return sendError(res, 404, 'Project not found');
+
+  const project = await Project.findOne({ _id: projectId, company: req.companyId })
     .populate('manager', 'firstName lastName email avatar')
     .populate({
-    path: 'teams',
-    populate: {
+      path: 'teams',
+      populate: {
         path: 'lead',
         select: 'firstName lastName email'
-    }
-})
+      }
+    })
     .populate('client', 'name email');
   if (!project) return sendError(res, 404, 'Project not found');
   sendSuccess(res, project, 'Project fetched');
@@ -49,8 +62,11 @@ exports.getProject = asyncHandler(async (req, res) => {
 
 // ── Update Project ────────────────────────────────────────────────────────────
 exports.updateProject = asyncHandler(async (req, res) => {
+  const projectId = await resolveProjectId(req.params.id, req.companyId);
+  if (!projectId) return sendError(res, 404, 'Project not found');
+
   const project = await Project.findOneAndUpdate(
-    { _id: req.params.id, company: req.companyId },
+    { _id: projectId, company: req.companyId },
     { $set: req.body }, { new: true, runValidators: true }
   );
   if (!project) return sendError(res, 404, 'Project not found');
@@ -59,7 +75,10 @@ exports.updateProject = asyncHandler(async (req, res) => {
 
 // ── Delete Project ────────────────────────────────────────────────────────────
 exports.deleteProject = asyncHandler(async (req, res) => {
-  const project = await Project.findOneAndDelete({ _id: req.params.id, company: req.companyId });
+  const projectId = await resolveProjectId(req.params.id, req.companyId);
+  if (!projectId) return sendError(res, 404, 'Project not found');
+
+  const project = await Project.findOneAndDelete({ _id: projectId, company: req.companyId });
   if (!project) return sendError(res, 404, 'Project not found');
   await Task.deleteMany({ project: project._id, company: req.companyId });
   await Milestone.deleteMany({ project: project._id, company: req.companyId });
@@ -68,7 +87,10 @@ exports.deleteProject = asyncHandler(async (req, res) => {
 
 // ── Get Project Tasks ─────────────────────────────────────────────────────────
 exports.getProjectTasks = asyncHandler(async (req, res) => {
-  const tasks = await Task.find({ project: req.params.id, company: req.companyId })
+  const projectId = await resolveProjectId(req.params.id, req.companyId);
+  if (!projectId) return sendError(res, 404, 'Project not found');
+
+  const tasks = await Task.find({ project: projectId, company: req.companyId })
     .populate('assignee', 'firstName lastName avatar')
     .sort('status priority')
     .lean();
@@ -83,28 +105,35 @@ exports.getProjectTasks = asyncHandler(async (req, res) => {
 
 // ── Update Project Status ─────────────────────────────────────────────────────
 exports.updateProjectStatus = asyncHandler(async (req, res) => {
+  const projectId = await resolveProjectId(req.params.id, req.companyId);
+  if (!projectId) return sendError(res, 404, 'Project not found');
+
   const project = await Project.findOneAndUpdate(
-    { _id: req.params.id, company: req.companyId },
+    { _id: projectId, company: req.companyId },
     { status: req.body.status }, { new: true }
   );
   if (!project) return sendError(res, 404, 'Project not found');
   sendSuccess(res, project, `Project status updated to ${req.body.status}`);
 });
 
-
-
 // ── Project Milestones ────────────────────────────────────────────────────────
 exports.getMilestones = asyncHandler(async (req, res) => {
-  const milestones = await Milestone.find({ project: req.params.id, company: req.companyId })
+  const projectId = await resolveProjectId(req.params.id, req.companyId);
+  if (!projectId) return sendError(res, 404, 'Project not found');
+
+  const milestones = await Milestone.find({ project: projectId, company: req.companyId })
     .sort('dueDate')
     .lean();
   sendSuccess(res, milestones, 'Milestones fetched');
 });
 
 exports.createMilestone = asyncHandler(async (req, res) => {
+  const projectId = await resolveProjectId(req.params.id, req.companyId);
+  if (!projectId) return sendError(res, 404, 'Project not found');
+
   const milestone = await Milestone.create({
     ...req.body,
-    project: req.params.id,
+    project: projectId,
     company: req.companyId,
     createdBy: req.userId
   });
@@ -112,8 +141,11 @@ exports.createMilestone = asyncHandler(async (req, res) => {
 });
 
 exports.updateMilestone = asyncHandler(async (req, res) => {
+  const projectId = await resolveProjectId(req.params.id, req.companyId);
+  if (!projectId) return sendError(res, 404, 'Project not found');
+
   const milestone = await Milestone.findOneAndUpdate(
-    { _id: req.params.milestoneId, project: req.params.id, company: req.companyId },
+    { _id: req.params.milestoneId, project: projectId, company: req.companyId },
     { $set: req.body },
     { new: true, runValidators: true }
   );
@@ -123,7 +155,10 @@ exports.updateMilestone = asyncHandler(async (req, res) => {
 
 // ── Project Attachments ───────────────────────────────────────────────────────
 exports.addAttachment = asyncHandler(async (req, res) => {
-  const project = await Project.findOne({ _id: req.params.id, company: req.companyId });
+  const projectId = await resolveProjectId(req.params.id, req.companyId);
+  if (!projectId) return sendError(res, 404, 'Project not found');
+
+  const project = await Project.findOne({ _id: projectId, company: req.companyId });
   if (!project) return sendError(res, 404, 'Project not found');
   
   const attachment = {
@@ -141,7 +176,10 @@ exports.addAttachment = asyncHandler(async (req, res) => {
 });
 
 exports.deleteAttachment = asyncHandler(async (req, res) => {
-  const project = await Project.findOne({ _id: req.params.id, company: req.companyId });
+  const projectId = await resolveProjectId(req.params.id, req.companyId);
+  if (!projectId) return sendError(res, 404, 'Project not found');
+
+  const project = await Project.findOne({ _id: projectId, company: req.companyId });
   if (!project) return sendError(res, 404, 'Project not found');
 
   project.attachments = (project.attachments || []).filter(
@@ -164,11 +202,14 @@ exports.getProjectStats = asyncHandler(async (req, res) => {
 
 // ── Project Timeline ──────────────────────────────────────────────────────────
 exports.getProjectTimeline = asyncHandler(async (req, res) => {
-  const milestones = await Milestone.find({ project: req.params.id, company: req.companyId })
+  const projectId = await resolveProjectId(req.params.id, req.companyId);
+  if (!projectId) return sendError(res, 404, 'Project not found');
+
+  const milestones = await Milestone.find({ project: projectId, company: req.companyId })
     .select('name dueDate status')
     .sort('dueDate')
     .lean();
-  const tasks = await Task.find({ project: req.params.id, company: req.companyId })
+  const tasks = await Task.find({ project: projectId, company: req.companyId })
     .select('title dueDate status priority')
     .sort('dueDate')
     .lean();
@@ -183,25 +224,23 @@ exports.getProjectTimeline = asyncHandler(async (req, res) => {
 
 // ── Assign Team To Project ─────────────────────────────────────────────
 exports.assignTeamToProject = asyncHandler(async (req, res) => {
+  const projectId = await resolveProjectId(req.params.id, req.companyId);
+  if (!projectId) return sendError(res, 404, 'Project not found');
 
-    const { teamId } = req.body;
+  const { teamId } = req.body;
 
-    const project = await Project.findOne({
-        _id: req.params.id,
-        company: req.companyId
-    });
+  const project = await Project.findOne({
+    _id: projectId,
+    company: req.companyId
+  });
 
-    if (!project)
-        return sendError(res, 404, "Project not found");
+  if (!project)
+    return sendError(res, 404, "Project not found");
 
-    if (!project.teams.includes(teamId)) {
+  if (!project.teams.includes(teamId)) {
+    project.teams.push(teamId);
+    await project.save();
+  }
 
-        project.teams.push(teamId);
-
-        await project.save();
-
-    }
-
-    sendSuccess(res, project, "Team assigned successfully");
-
+  sendSuccess(res, project, "Team assigned successfully");
 });

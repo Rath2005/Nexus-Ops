@@ -36,6 +36,13 @@ const UserSchema = new mongoose.Schema(
       trim: true,
       match: [/^\+?[\d\s\-()]{7,15}$/, 'Please provide a valid phone number'],
     },
+    username: {
+      type: String,
+      unique: true,
+      lowercase: true,
+      trim: true,
+      sparse: true,
+    },
 
     // ── Authentication ────────────────────────────────────────────────────
     password: {
@@ -187,6 +194,33 @@ UserSchema.pre('save', async function (next) {
   if (!this.isModified('password')) return next();
   const salt = await bcrypt.genSalt(12);
   this.password = await bcrypt.hash(this.password, salt);
+  next();
+});
+
+// ── Pre-save: Auto-generate username ───────────────────────────────────────
+UserSchema.pre('save', async function (next) {
+  if (!this.username) {
+    let base = '';
+    if (this.firstName && this.lastName) {
+      base = `${this.firstName}-${this.lastName}`;
+    } else {
+      base = this.email.split('@')[0];
+    }
+    base = base
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '');
+    
+    let username = base;
+    let counter = 1;
+    const UserModel = this.constructor;
+    while (await UserModel.findOne({ username })) {
+      username = `${base}-${counter}`;
+      counter++;
+    }
+    this.username = username;
+  }
   next();
 });
 
