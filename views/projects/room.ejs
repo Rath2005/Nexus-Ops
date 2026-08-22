@@ -1,0 +1,306 @@
+<link rel="stylesheet" href="/css/pages/project-room.css">
+
+<div class="project-room-page" id="project-room-page">
+  <div class="room-hero">
+    <div class="room-hero-main">
+      <span class="nexus-eyebrow">PROJECT COLLABORATION</span>
+      <h1 id="room-project-name">Loading project…</h1>
+      <p id="room-project-meta">Connecting to your project workspace.</p>
+    </div>
+
+    <div class="room-code-card">
+      <div>
+        <span class="room-code-label">ROOM CODE</span>
+        <strong id="room-code">—</strong>
+      </div>
+      <button class="room-icon-btn" id="copy-room-code" title="Copy room code">
+        <i class="bi bi-copy"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="room-grid">
+    <section class="room-chat-panel">
+      <header class="room-panel-header">
+        <div>
+          <span class="room-panel-kicker"><span class="room-live-dot"></span> LIVE ROOM</span>
+          <h2>Project discussion</h2>
+        </div>
+        <span class="room-status" id="room-connection-status">Connecting…</span>
+      </header>
+
+      <div class="room-messages" id="room-messages">
+        <div class="room-empty">
+          <i class="bi bi-chat-square-text"></i>
+          <h3>Start the project conversation</h3>
+          <p>Share updates, decisions, files and blockers with the project team.</p>
+        </div>
+      </div>
+
+      <div class="room-composer">
+        <input id="room-message-input" type="text" placeholder="Write an update…" autocomplete="off">
+        <button id="room-send-btn" class="room-send-btn" aria-label="Send">
+          <i class="bi bi-arrow-up"></i>
+        </button>
+      </div>
+    </section>
+
+    <aside class="room-side-column">
+      <section class="room-info-card">
+        <div class="room-info-header">
+          <div>
+            <span class="room-panel-kicker">PROJECT</span>
+            <h3>Overview</h3>
+          </div>
+          <span id="room-status-badge" class="nexus-status">—</span>
+        </div>
+
+        <div class="room-progress">
+          <div class="d-flex justify-content-between mb-2">
+            <span>Progress</span>
+            <strong id="room-progress-value">0%</strong>
+          </div>
+          <div class="room-progress-track"><span id="room-progress-bar"></span></div>
+        </div>
+
+        <div class="room-manager">
+          <span class="room-meta-label">PROJECT MANAGER</span>
+          <div class="room-manager-row">
+            <div class="room-avatar" id="room-manager-avatar">?</div>
+            <div>
+              <strong id="room-manager-name">—</strong>
+              <span id="room-manager-email">—</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="room-info-card">
+        <div class="room-info-header">
+          <div>
+            <span class="room-panel-kicker">TEAM</span>
+            <h3>Room members</h3>
+          </div>
+          <span class="member-count" id="room-member-count">0</span>
+        </div>
+        <div class="room-members" id="room-members">
+          <div class="text-muted small">Loading members…</div>
+        </div>
+      </section>
+
+      <section class="room-info-card room-share-card" id="room-share-card">
+        <span class="room-panel-kicker">INVITE</span>
+        <h3>Bring your team in</h3>
+        <p>Share this code with members assigned to the project. They can enter it from Projects → Join Project Room.</p>
+        <button class="btn btn-primary w-100" id="share-room-code">
+          <i class="bi bi-share me-2"></i>Copy invite code
+        </button>
+        <button class="btn btn-outline-secondary w-100 mt-2 d-none" id="regenerate-room-code">
+          <i class="bi bi-arrow-repeat me-2"></i>Regenerate code
+        </button>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  const projectId = <%- JSON.stringify(projectId) %>;
+  const currentUser = window.auth?.getUser() || {};
+  const els = {
+    name: document.getElementById('room-project-name'),
+    meta: document.getElementById('room-project-meta'),
+    code: document.getElementById('room-code'),
+    status: document.getElementById('room-status-badge'),
+    progress: document.getElementById('room-progress-value'),
+    progressBar: document.getElementById('room-progress-bar'),
+    managerName: document.getElementById('room-manager-name'),
+    managerEmail: document.getElementById('room-manager-email'),
+    managerAvatar: document.getElementById('room-manager-avatar'),
+    members: document.getElementById('room-members'),
+    memberCount: document.getElementById('room-member-count'),
+    messages: document.getElementById('room-messages'),
+    input: document.getElementById('room-message-input'),
+    send: document.getElementById('room-send-btn'),
+    connection: document.getElementById('room-connection-status'),
+    regenerate: document.getElementById('regenerate-room-code'),
+  };
+
+  let roomData = null;
+
+  const escapeHTML = (value) => String(value ?? '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+
+  function renderMember(member) {
+    const u = member.user || {};
+    const name = u.fullName || `${u.firstName || ''} ${u.lastName || ''}`.trim() || 'Member';
+    const initials = name.split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase();
+    return `
+      <div class="room-member">
+        <div class="room-avatar">${escapeHTML(initials)}</div>
+        <div class="room-member-copy">
+          <strong>${escapeHTML(name)}</strong>
+          <span>${escapeHTML((u.role || 'employee').replace(/_/g, ' '))}</span>
+        </div>
+      </div>`;
+  }
+
+  function renderMessage(msg) {
+    const sender = msg.sender || {};
+    const name = sender.fullName || 'Team Member';
+    const mine = String(sender._id || sender) === String(currentUser.id);
+    const time = new Date(msg.createdAt).toLocaleTimeString([], {
+      hour: '2-digit', minute: '2-digit'
+    });
+
+    return `
+      <article class="room-message ${mine ? 'mine' : ''}">
+        <div class="room-message-avatar">${escapeHTML(name.split(/\s+/).map(x => x[0]).slice(0,2).join('').toUpperCase())}</div>
+        <div class="room-message-body">
+          <div class="room-message-meta">
+            <strong>${escapeHTML(name)}</strong>
+            <time>${time}</time>
+          </div>
+          <div class="room-message-bubble">${escapeHTML(msg.message || '')}</div>
+        </div>
+      </article>`;
+  }
+
+  async function loadRoom() {
+    const res = await window.api.get(`/api/projects/${projectId}/room`);
+    roomData = res.data;
+
+    const p = roomData.project;
+    els.name.textContent = p.name;
+    els.meta.textContent = `Project room · ${String(p.status || 'planning').replace(/_/g, ' ')}`;
+    els.code.textContent = roomData.roomCode || '—';
+    els.status.textContent = String(p.status || 'planning').replace(/_/g, ' ');
+    els.progress.textContent = `${p.progress || 0}%`;
+    els.progressBar.style.width = `${Math.max(0, Math.min(100, p.progress || 0))}%`;
+
+    const manager = p.manager || {};
+    const managerName = manager.fullName ||
+      `${manager.firstName || ''} ${manager.lastName || ''}`.trim() || 'Project Manager';
+    els.managerName.textContent = managerName;
+    els.managerEmail.textContent = manager.email || '';
+    els.managerAvatar.textContent = managerName.split(/\s+/).map(x => x[0]).slice(0,2).join('').toUpperCase();
+
+    els.memberCount.textContent = roomData.members.length;
+    els.members.innerHTML = roomData.members.length
+      ? roomData.members.map(renderMember).join('')
+      : '<div class="text-muted small">No members yet.</div>';
+
+    const canManage =
+      ['super_admin', 'company_admin'].includes(currentUser.role) ||
+      String(manager._id) === String(currentUser.id);
+
+    if (canManage) els.regenerate.classList.remove('d-none');
+
+    await loadMessages();
+    connectProjectSocket();
+  }
+
+  async function loadMessages() {
+    const res = await window.api.get(`/api/chat?project=${encodeURIComponent(projectId)}`);
+    const messages = res.data || [];
+    if (!messages.length) {
+      els.messages.innerHTML = `
+        <div class="room-empty">
+          <i class="bi bi-chat-square-text"></i>
+          <h3>Start the project conversation</h3>
+          <p>Share updates, decisions, files and blockers with the project team.</p>
+        </div>`;
+      return;
+    }
+    els.messages.innerHTML = messages.map(renderMessage).join('');
+    els.messages.scrollTop = els.messages.scrollHeight;
+  }
+
+  function connectProjectSocket() {
+    const socket = window.socket?.socket;
+    if (!socket) {
+      setTimeout(connectProjectSocket, 500);
+      return;
+    }
+
+    const join = () => {
+      socket.emit('room:join', `project:${projectId}`, (ack) => {
+        if (ack?.success) {
+          els.connection.textContent = 'Connected';
+          els.connection.classList.add('online');
+        } else {
+          els.connection.textContent = ack?.message || 'Room unavailable';
+        }
+      });
+    };
+
+    if (socket.connected) join();
+    else socket.once('connect', join);
+
+    socket.off('chat:message:project-room');
+    socket.on('chat:message', (msg) => {
+      if (String(msg.project) !== String(projectId)) return;
+      const empty = els.messages.querySelector('.room-empty');
+      if (empty) empty.remove();
+      els.messages.insertAdjacentHTML('beforeend', renderMessage(msg));
+      els.messages.scrollTop = els.messages.scrollHeight;
+    });
+  }
+
+  async function sendMessage() {
+    const message = els.input.value.trim();
+    if (!message) return;
+    els.send.disabled = true;
+
+    try {
+      await window.api.post('/api/chat', { message, projectId });
+      els.input.value = '';
+    } catch (err) {
+      alert(err.message || 'Could not send message.');
+    } finally {
+      els.send.disabled = false;
+      els.input.focus();
+    }
+  }
+
+  document.getElementById('copy-room-code')?.addEventListener('click', async () => {
+    if (!roomData?.roomCode) return;
+    await navigator.clipboard.writeText(roomData.roomCode);
+  });
+
+  document.getElementById('share-room-code')?.addEventListener('click', async () => {
+    if (!roomData?.roomCode) return;
+    await navigator.clipboard.writeText(roomData.roomCode);
+    const btn = document.getElementById('share-room-code');
+    const old = btn.innerHTML;
+    btn.innerHTML = '<i class="bi bi-check2 me-2"></i>Code copied';
+    setTimeout(() => btn.innerHTML = old, 1600);
+  });
+
+  els.regenerate?.addEventListener('click', async () => {
+    if (!confirm('Regenerate this room code? The old code will stop working.')) return;
+    try {
+      const res = await window.api.post(`/api/projects/${projectId}/room/regenerate`, {});
+      roomData.roomCode = res.data.roomCode;
+      els.code.textContent = res.data.roomCode;
+      await navigator.clipboard.writeText(res.data.roomCode);
+    } catch (err) {
+      alert(err.message || 'Could not regenerate the room code.');
+    }
+  });
+
+  els.send?.addEventListener('click', sendMessage);
+  els.input?.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') sendMessage();
+  });
+
+  loadRoom().catch(err => {
+    els.connection.textContent = err.message || 'Unable to load room';
+    els.messages.innerHTML = `<div class="room-empty room-error"><i class="bi bi-exclamation-triangle"></i><h3>Unable to open room</h3><p>${escapeHTML(err.message || 'You may need to join this room first.')}</p></div>`;
+  });
+})();
+</script>

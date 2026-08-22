@@ -114,6 +114,34 @@ const ProjectSchema = new mongoose.Schema(
       },
     ],
 
+    // ── Project Collaboration Room ────────────────────────────────────────
+    // Created explicitly by a project manager/admin.
+    roomCode: {
+      type: String,
+      unique: true,
+      sparse: true,
+      uppercase: true,
+      trim: true,
+      index: true,
+    },
+    roomEnabled: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+    roomMembers: [
+      {
+        user: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: 'User',
+        },
+        joinedAt: {
+          type: Date,
+          default: Date.now,
+        },
+      },
+    ],
+
     // ── Settings ───────────────────────────────────────────────────────────
     isArchived: {
       type: Boolean,
@@ -174,7 +202,8 @@ ProjectSchema.pre('save', async function (next) {
 ProjectSchema.index({ company: 1, status: 1 });
 ProjectSchema.index({ company: 1, manager: 1 });
 ProjectSchema.index({ company: 1, endDate: 1 });
-ProjectSchema.index({ 'team.user': 1 });
+ProjectSchema.index({ teams: 1 });
 ProjectSchema.index({ company: 1, slug: 1 });
+ProjectSchema.index({ company: 1, roomCode: 1 });
 
 module.exports = mongoose.model('Project', ProjectSchema);

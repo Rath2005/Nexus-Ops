@@ -23,6 +23,13 @@ const ChatMessageSchema = new mongoose.Schema(
       required: false,
       default: null,
     },
+    // Optional project scope. Null keeps the existing company-wide chat working.
+    project: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Project',
+      default: null,
+      index: true,
+    },
     message: {
       type: String,
       required: false,

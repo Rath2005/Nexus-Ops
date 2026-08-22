@@ -5,6 +5,9 @@
 'use strict';
 
 const mongoose = require('mongoose');
+const crypto = require('crypto');
+const User = require('../models/User');
+const { ROLES } = require('../config/constants');
 const asyncHandler = require('../middleware/asyncHandler');
 const { sendSuccess, sendError } = require('../utils/apiResponse');
 const { paginate } = require('../utils/pagination');
@@ -37,7 +40,48 @@ exports.getAllProjects = asyncHandler(async (req, res) => {
 
 // ── Create Project ────────────────────────────────────────────────────────────
 exports.createProject = asyncHandler(async (req, res) => {
-  const project = await Project.create({ ...req.body, company: req.companyId, createdBy: req.userId });
+  const payload = { ...req.body };
+
+  // Never trust company/creator/manager identifiers coming from the browser.
+  payload.company = req.companyId;
+  payload.createdBy = req.userId;
+
+  // A project created from the normal UI belongs to the logged-in project manager.
+  // Admins may explicitly select another manager, but the manager must belong to
+  // the same company.
+  if (
+    payload.manager &&
+    [ROLES.SUPER_ADMIN, ROLES.COMPANY_ADMIN].includes(req.user.role)
+  ) {
+    const manager = await User.findOne({
+      _id: payload.manager,
+      company: req.companyId,
+      isActive: true,
+    }).select('_id');
+
+    if (!manager) {
+      return sendError(res, {
+        statusCode: 400,
+        message: 'Selected project manager is invalid.',
+      });
+    }
+
+    payload.manager = manager._id;
+  } else {
+    payload.manager = req.userId;
+  }
+
+  // The existing form sends budget as a single number while the model stores
+  // an object. Normalize it here so project creation does not fail.
+  if (payload.budget !== undefined && typeof payload.budget !== 'object') {
+    payload.budget = {
+      estimated: Number(payload.budget) || 0,
+      actual: 0,
+      currency: 'USD',
+    };
+  }
+
+  const project = await Project.create(payload);
   sendSuccess(res, project, 'Project created', null, 201);
 });
 
@@ -243,4 +287,210 @@ exports.assignTeamToProject = asyncHandler(async (req, res) => {
   }
 
   sendSuccess(res, project, "Team assigned successfully");
+});
+
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Project Collaboration Rooms
+   A room is a project-scoped collaboration space. The manager/admin creates
+   the room and shares the generated code with the project team.
+─────────────────────────────────────────────────────────────────────────── */
+
+const generateRoomCode = () =>
+  `NXS-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+
+async function createUniqueRoomCode() {
+  for (let attempt = 0; attempt < 10; attempt += 1) {
+    const code = generateRoomCode();
+    const exists = await Project.exists({ roomCode: code });
+    if (!exists) return code;
+  }
+  throw new Error('Could not generate a unique project room code.');
+}
+
+function canManageProjectRoom(req, project) {
+  return (
+    [ROLES.SUPER_ADMIN, ROLES.COMPANY_ADMIN].includes(req.user.role) ||
+    project.manager?.toString() === req.userId ||
+    project.createdBy?.toString() === req.userId
+  );
+}
+
+function isRoomMember(project, userId) {
+  return (project.roomMembers || []).some(
+    member => member.user?.toString() === userId
+  );
+}
+
+// POST /api/projects/:id/room
+exports.createProjectRoom = asyncHandler(async (req, res) => {
+  const projectId = await resolveProjectId(req.params.id, req.companyId);
+  if (!projectId) {
+    return sendError(res, { statusCode: 404, message: 'Project not found' });
+  }
+
+  const project = await Project.findOne({
+    _id: projectId,
+    company: req.companyId,
+  });
+
+  if (!project) {
+    return sendError(res, { statusCode: 404, message: 'Project not found' });
+  }
+
+  if (!canManageProjectRoom(req, project)) {
+    return sendError(res, {
+      statusCode: 403,
+      message: 'Only the project manager or company admin can create the room.',
+    });
+  }
+
+  if (!project.roomCode) {
+    project.roomCode = await createUniqueRoomCode();
+  }
+
+  project.roomEnabled = true;
+
+  if (!isRoomMember(project, req.userId)) {
+    project.roomMembers.push({ user: req.userId });
+  }
+
+  await project.save();
+
+  sendSuccess(res, {
+    projectId: project._id,
+    projectName: project.name,
+    roomCode: project.roomCode,
+    roomEnabled: project.roomEnabled,
+    memberCount: project.roomMembers.length,
+  }, 'Project room is ready');
+});
+
+// POST /api/projects/join-room
+exports.joinProjectRoom = asyncHandler(async (req, res) => {
+  const code = String(req.body.code || '').trim().toUpperCase();
+
+  if (!/^NXS-[A-F0-9]{6}$/.test(code)) {
+    return sendError(res, {
+      statusCode: 400,
+      message: 'Enter a valid project room code, for example NXS-1A2B3C.',
+    });
+  }
+
+  const project = await Project.findOne({
+    roomCode: code,
+    roomEnabled: true,
+    company: req.companyId,
+    isArchived: false,
+  });
+
+  if (!project) {
+    return sendError(res, {
+      statusCode: 404,
+      message: 'Project room not found or no longer active.',
+    });
+  }
+
+  // If the project has teams assigned, require the joining user to belong to
+  // one of those teams. Project/company admins and the manager can always join.
+  const privileged = [ROLES.SUPER_ADMIN, ROLES.COMPANY_ADMIN].includes(req.user.role) ||
+    project.manager?.toString() === req.userId;
+
+  if (!privileged && project.teams?.length) {
+    const user = await User.findById(req.userId).select('teamId');
+    const allowed = user?.teamId &&
+      project.teams.some(teamId => teamId.toString() === user.teamId.toString());
+
+    if (!allowed) {
+      return sendError(res, {
+        statusCode: 403,
+        message: 'You are not a member of a team assigned to this project.',
+      });
+    }
+  }
+
+  if (!isRoomMember(project, req.userId)) {
+    project.roomMembers.push({ user: req.userId });
+    await project.save();
+  }
+
+  sendSuccess(res, {
+    projectId: project._id,
+    projectName: project.name,
+    slug: project.slug,
+    roomCode: project.roomCode,
+    memberCount: project.roomMembers.length,
+  }, 'You joined the project room');
+});
+
+// GET /api/projects/:id/room
+exports.getProjectRoom = asyncHandler(async (req, res) => {
+  const projectId = await resolveProjectId(req.params.id, req.companyId);
+  if (!projectId) {
+    return sendError(res, { statusCode: 404, message: 'Project not found' });
+  }
+
+  const project = await Project.findOne({
+    _id: projectId,
+    company: req.companyId,
+  })
+    .populate('manager', 'firstName lastName fullName email avatar')
+    .populate('roomMembers.user', 'firstName lastName fullName email avatar role');
+
+  if (!project) {
+    return sendError(res, { statusCode: 404, message: 'Project not found' });
+  }
+
+  if (!isRoomMember(project, req.userId) && !canManageProjectRoom(req, project)) {
+    return sendError(res, {
+      statusCode: 403,
+      message: 'Join this project room before accessing it.',
+    });
+  }
+
+  sendSuccess(res, {
+    project: {
+      id: project._id,
+      name: project.name,
+      slug: project.slug,
+      status: project.status,
+      progress: project.progress,
+      manager: project.manager,
+    },
+    roomCode: project.roomCode,
+    members: project.roomMembers || [],
+  }, 'Project room fetched');
+});
+
+// POST /api/projects/:id/room/regenerate
+exports.regenerateProjectRoomCode = asyncHandler(async (req, res) => {
+  const projectId = await resolveProjectId(req.params.id, req.companyId);
+  if (!projectId) {
+    return sendError(res, { statusCode: 404, message: 'Project not found' });
+  }
+
+  const project = await Project.findOne({
+    _id: projectId,
+    company: req.companyId,
+  });
+
+  if (!project) {
+    return sendError(res, { statusCode: 404, message: 'Project not found' });
+  }
+
+  if (!canManageProjectRoom(req, project)) {
+    return sendError(res, {
+      statusCode: 403,
+      message: 'Only the project manager or company admin can regenerate the room code.',
+    });
+  }
+
+  project.roomCode = await createUniqueRoomCode();
+  project.roomEnabled = true;
+  await project.save();
+
+  sendSuccess(res, {
+    projectId: project._id,
+    roomCode: project.roomCode,
+  }, 'Project room code regenerated');
 });

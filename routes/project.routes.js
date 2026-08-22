@@ -31,6 +31,12 @@ router.post(
   projectController.assignTeamToProject
 );
 
+// ── Project Collaboration Rooms ────────────────────────────────────────────
+router.post('/join-room', projectController.joinProjectRoom);
+router.post('/:id/room', projectController.createProjectRoom);
+router.get('/:id/room', projectController.getProjectRoom);
+router.post('/:id/room/regenerate', projectController.regenerateProjectRoomCode);
+
 // ── Project Milestones ─────────────────────────────────────────────────────
 router.get('/:id/milestones', projectController.getMilestones);
 router.post('/:id/milestones', pmAccess, projectController.createMilestone);

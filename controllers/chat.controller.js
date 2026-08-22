@@ -1,14 +1,38 @@
 const ChatMessage = require('../models/ChatMessage');
+const Project = require('../models/Project');
 const asyncHandler = require('../middleware/asyncHandler');
 const { sendSuccess } = require('../utils/apiResponse');
-const { emitToCompany } = require('../config/socket');
+const { emitToCompany, emitToRoom } = require('../config/socket');
 
 /**
  * Fetch last 50 chat messages for the current company.
  */
 exports.getMessages = asyncHandler(async (req, res) => {
   const companyScope = req.companyId || 'global';
-  const messages = await ChatMessage.find({ company: companyScope })
+  const projectId = req.query.project || null;
+
+  const filter = { company: companyScope };
+  if (projectId) {
+    const project = await Project.findOne({
+      _id: projectId,
+      company: req.companyId,
+      roomEnabled: true,
+      roomMembers: { $elemMatch: { user: req.userId } },
+    }).select('_id');
+
+    if (!project) {
+      return res.status(403).json({
+        success: false,
+        message: 'You do not have access to this project room.',
+      });
+    }
+
+    filter.project = project._id;
+  } else {
+    filter.project = null;
+  }
+
+  const messages = await ChatMessage.find(filter)
     .populate('sender', 'fullName avatar email')
     .populate('readBy.user', 'fullName avatar')
     .populate('reactions.users', 'fullName avatar')
@@ -23,17 +47,35 @@ exports.getMessages = asyncHandler(async (req, res) => {
  * Post a new chat message and broadcast it.
  */
 exports.sendMessage = asyncHandler(async (req, res) => {
-  const { message, fileUrl, fileName, fileType, fileSize } = req.body;
+  const { message, fileUrl, fileName, fileType, fileSize, projectId } = req.body;
 
   if ((!message || !message.trim()) && !fileUrl) {
     return res.status(400).json({ success: false, message: 'Message or file is required' });
   }
 
   const companyScope = req.companyId || 'global';
+  let project = null;
+
+  if (projectId) {
+    project = await Project.findOne({
+      _id: projectId,
+      company: req.companyId,
+      roomEnabled: true,
+      roomMembers: { $elemMatch: { user: req.userId } },
+    }).select('_id');
+
+    if (!project) {
+      return res.status(403).json({
+        success: false,
+        message: 'You do not have access to this project room.',
+      });
+    }
+  }
 
   const msg = await ChatMessage.create({
     sender: req.userId,
     company: companyScope !== 'global' ? companyScope : undefined,
+    project: project?._id || null,
     message: (message || '').trim(),
     fileUrl: fileUrl || null,
     fileName: fileName || null,
@@ -42,7 +84,12 @@ exports.sendMessage = asyncHandler(async (req, res) => {
   });
 
   await msg.populate('sender', 'fullName avatar email');
-  emitToCompany(companyScope, 'chat:message', msg);
+
+  if (project) {
+    emitToRoom(`project:${project._id}`, 'chat:message', msg);
+  } else {
+    emitToCompany(companyScope, 'chat:message', msg);
+  }
 
   sendSuccess(res, msg, 'Message sent');
 });
@@ -82,7 +129,17 @@ exports.toggleReaction = asyncHandler(async (req, res) => {
   await msg.populate('reactions.users', 'fullName avatar');
 
   const companyScope = req.companyId || 'global';
-  emitToCompany(companyScope, 'chat:reaction-update', { messageId: msg._id, reactions: msg.reactions });
+  if (msg.project) {
+    emitToRoom(`project:${msg.project}`, 'chat:reaction-update', {
+      messageId: msg._id,
+      reactions: msg.reactions
+    });
+  } else {
+    emitToCompany(companyScope, 'chat:reaction-update', {
+      messageId: msg._id,
+      reactions: msg.reactions
+    });
+  }
 
   sendSuccess(res, { reactions: msg.reactions }, 'Reaction updated');
 });
@@ -103,7 +160,19 @@ exports.markRead = asyncHandler(async (req, res) => {
     await msg.save();
 
     const companyScope = req.companyId || 'global';
-    emitToCompany(companyScope, 'chat:read-receipt', { messageId: msg._id, userId, readAt: new Date() });
+    if (msg.project) {
+      emitToRoom(`project:${msg.project}`, 'chat:read-receipt', {
+        messageId: msg._id,
+        userId,
+        readAt: new Date()
+      });
+    } else {
+      emitToCompany(companyScope, 'chat:read-receipt', {
+        messageId: msg._id,
+        userId,
+        readAt: new Date()
+      });
+    }
   }
 
   sendSuccess(res, { readBy: msg.readBy }, 'Marked as read');

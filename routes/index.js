@@ -56,6 +56,10 @@ router.use('/settings', require('./setting.routes'));
 // ── AI ────────────────────────────────────────────────────────────────────
 router.use('/ai', require('./ai.routes'));
 
+// ── Teams & Workspaces ───────────────────────────────────────────────────
+router.use('/teams', require('./teamRoutes'));
+router.use('/invitations', require('./invitationRoutes'));
+
 // ── Team Chat ─────────────────────────────────────────────────────────────
 router.use('/chat', require('./chat.routes'));
 

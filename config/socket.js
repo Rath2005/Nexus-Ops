@@ -7,6 +7,7 @@
 const { Server } = require('socket.io');
 const jwt = require('jsonwebtoken');
 const logger = require('../utils/logger');
+const Project = require('../models/Project');
 
 let io = null;
 const voiceRooms = {};
@@ -19,7 +20,7 @@ const voiceRooms = {};
 const initSocket = (httpServer) => {
   io = new Server(httpServer, {
     cors: {
-      origin: process.env.CLIENT_URL || '*',
+      origin: process.env.CLIENT_URL || true,
       methods: ['GET', 'POST'],
       credentials: true,
     },
@@ -62,14 +63,40 @@ const initSocket = (httpServer) => {
       logger.info(`Notification ${notificationId} marked read by user ${userId}`);
     });
 
-    // ── Join specific project/task room ────────────────────────────────
-    socket.on('room:join', (roomId) => {
-      socket.join(roomId);
-      logger.info(`Socket ${socket.id} joined room: ${roomId}`);
+    // ── Join a project collaboration room ──────────────────────────────
+    // Never allow an arbitrary authenticated user to join an arbitrary
+    // Socket.IO room. Membership is checked against MongoDB first.
+    socket.on('room:join', async (roomId, ack) => {
+      try {
+        if (!roomId || !String(roomId).startsWith('project:')) {
+          return ack?.({ success: false, message: 'Invalid project room.' });
+        }
+
+        const projectId = String(roomId).replace('project:', '');
+        const project = await Project.findOne({
+          _id: projectId,
+          company: socket.user?.company,
+          roomEnabled: true,
+          roomMembers: { $elemMatch: { user: socket.user?.id } },
+        }).select('_id name');
+
+        if (!project) {
+          return ack?.({ success: false, message: 'You are not a member of this project room.' });
+        }
+
+        socket.join(`project:${project._id}`);
+        logger.info(`Socket ${socket.id} joined project room: ${project._id}`);
+        ack?.({ success: true, projectId: project._id.toString() });
+      } catch (err) {
+        logger.error(`Project room join failed: ${err.message}`);
+        ack?.({ success: false, message: 'Unable to join project room.' });
+      }
     });
 
     socket.on('room:leave', (roomId) => {
-      socket.leave(roomId);
+      if (String(roomId).startsWith('project:')) {
+        socket.leave(roomId);
+      }
     });
 
     // ── Voice Calls (WebRTC signaling) ─────────────────────────────────

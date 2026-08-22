@@ -32,7 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
     '/employees':  { title: 'Employees',        crumb: 'People / Employees' },
     '/hr':         { title: 'HR & Leaves',      crumb: 'People / HR & Leaves' },
     '/chat':       { title: 'Team Chat',        crumb: 'People / Team Chat' },
-    '/projects':   { title: 'Projects & Tasks', crumb: 'Work / Projects & Tasks' },
+    '/projects':   { title: 'Projects & Tasks', crumb: 'Work / Nexus Ops / Projects' },
     '/calendar':   { title: 'Calendar',         crumb: 'Work / Calendar' },
     '/finance':    { title: 'Finance',          crumb: 'Finance & Ops / Finance' },
     '/inventory':  { title: 'Inventory',        crumb: 'Finance & Ops / Inventory' },
@@ -47,7 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const path = window.location.pathname;
     // Match by prefix so /employees/123 → employees entry
     const key = Object.keys(pageMap).find(k => path === k || (k !== '/dashboard' && path.startsWith(k)));
-    const info = key ? pageMap[key] : { title: 'OpsPilot', crumb: 'Home' };
+    const info = key ? pageMap[key] : { title: 'Nexus Ops', crumb: 'Home' };
 
     const titleEl = document.getElementById('page-title');
     const crumbEl = document.getElementById('breadcrumb');

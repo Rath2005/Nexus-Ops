@@ -14,6 +14,9 @@
     <select class="form-select form-select-sm" id="project-filter" style="width:auto;">
       <option value="">All Projects</option>
     </select>
+    <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#joinRoomModal">
+      <i class="bi bi-door-open me-1"></i>Join Project Room
+    </button>
     <% if (locals.user && ['super_admin', 'company_admin', 'project_manager'].includes(user.role)) { %>
     <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addProjectModal">
       <i class="bi bi-plus-lg me-1"></i>New Project
@@ -57,13 +60,42 @@
           <th>Start Date</th>
           <th>Due Date</th>
           <th>Progress</th>
+          <th>Room</th>
           <th>Actions</th>
         </tr>
       </thead>
       <tbody id="project-tbody">
-        <tr><td colspan="7" class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary" role="status"></div></td></tr>
+        <tr><td colspan="8" class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary" role="status"></div></td></tr>
       </tbody>
     </table>
+  </div>
+</div>
+
+<!-- Join Project Room Modal -->
+<div class="modal fade" id="joinRoomModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content nexus-room-modal">
+      <div class="modal-header border-0">
+        <div>
+          <span class="nexus-eyebrow">COLLABORATION</span>
+          <h5 class="modal-title mt-1"><i class="bi bi-door-open me-2"></i>Join Project Room</h5>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted small">Enter the room code shared by your project manager.</p>
+        <div id="join-room-alert" class="alert d-none"></div>
+        <label class="form-label">Room code</label>
+        <input id="project-room-code" class="form-control room-code-input" maxlength="10"
+               placeholder="NXS-1A2B3C" autocomplete="off" />
+      </div>
+      <div class="modal-footer border-0">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" id="join-room-btn">
+          <i class="bi bi-arrow-right-circle me-1"></i>Join Room
+        </button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -96,8 +128,8 @@
                 <option value="urgent">Urgent</option>
               </select>
             </div>
-            <div class="col-md-6"><label class="form-label">Start Date</label><input type="date" name="startDate" class="form-control"></div>
-            <div class="col-md-6"><label class="form-label">End Date</label><input type="date" name="endDate" class="form-control"></div>
+            <div class="col-md-6"><label class="form-label">Start Date</label><input type="date" name="startDate" class="form-control" required></div>
+            <div class="col-md-6"><label class="form-label">End Date</label><input type="date" name="endDate" class="form-control" required></div>
             <div class="col-md-6"><label class="form-label">Budget ($)</label><input type="number" name="budget" class="form-control" placeholder="0"></div>
           </div>
         </form>
@@ -290,7 +322,15 @@
           </div>
         </td>
         <td>
+          ${p.roomEnabled
+            ? `<div class="project-room-pill"><span class="room-live-dot"></span>${p.roomCode || 'Room active'}</div>`
+            : `<span class="text-muted small">No room</span>`}
+        </td>
+        <td>
           <button class="btn btn-sm btn-outline-primary me-1" onclick="viewProject('${p._id}')"><i class="bi bi-eye"></i></button>
+          ${p.roomEnabled
+            ? `<button class="btn btn-sm btn-outline-info me-1" onclick="openProjectRoom('${p._id}')"><i class="bi bi-door-open"></i></button>`
+            : `<button class="btn btn-sm btn-outline-info me-1" onclick="createProjectRoom('${p._id}')"><i class="bi bi-plus-circle"></i></button>`}
           <button class="btn btn-sm btn-outline-danger" onclick="deleteProject('${p._id}')"><i class="bi bi-trash"></i></button>
         </td>
       </tr>`).join('');
@@ -352,6 +392,64 @@
       a.textContent = err.message; a.className = 'alert alert-danger'; a.classList.remove('d-none');
     }
   });
+
+  // ── Project Room Actions ─────────────────────────────────────────────
+  window.createProjectRoom = async function(projectId) {
+    try {
+      const res = await window.api.post(`/api/projects/${projectId}/room`, {});
+      alert(`Room created. Share this code with the project team: ${res.data.roomCode}`);
+      await loadProjects();
+    } catch (err) {
+      alert(err.message || 'Could not create project room.');
+    }
+  };
+
+  window.openProjectRoom = function(projectId) {
+    window.location.href = `/projects/${projectId}/room`;
+  };
+
+  document.getElementById('join-room-btn')?.addEventListener('click', async () => {
+    const input = document.getElementById('project-room-code');
+    const alertBox = document.getElementById('join-room-alert');
+    const code = input.value.trim().toUpperCase();
+
+    try {
+      const res = await window.api.post('/api/projects/join-room', { code });
+      bootstrap.Modal.getInstance(document.getElementById('joinRoomModal'))?.hide();
+      window.location.href = `/projects/${res.data.projectId}/room`;
+    } catch (err) {
+      alertBox.textContent = err.message || 'Could not join the project room.';
+      alertBox.className = 'alert alert-danger';
+      alertBox.classList.remove('d-none');
+    }
+  });
+
+  // Existing buttons in the list referenced these functions but the original
+  // generated page never defined them.
+  window.viewProject = async function(projectId) {
+    try {
+      const res = await window.api.get(`/api/projects/${projectId}`);
+      const p = res.data;
+      const username = (window.auth?.getUser()?.username || '').toLowerCase();
+      if (username && p.slug) {
+        window.location.href = `/${username}/${p.slug}`;
+      } else {
+        window.location.href = `/projects/${projectId}/room`;
+      }
+    } catch (err) {
+      alert(err.message || 'Could not open project.');
+    }
+  };
+
+  window.deleteProject = async function(projectId) {
+    if (!confirm('Delete this project and its tasks?')) return;
+    try {
+      await window.api.delete(`/api/projects/${projectId}`);
+      await Promise.all([loadProjects(), loadStats(), loadKanban()]);
+    } catch (err) {
+      alert(err.message || 'Could not delete project.');
+    }
+  };
 
   // ── Init ──────────────────────────────────────────────────────────────
   loadStats();

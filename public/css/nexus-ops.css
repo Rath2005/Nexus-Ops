@@ -1,0 +1,420 @@
+
+/* Nexus Ops — ArchVision-inspired application skin
+   Keep module behavior unchanged; this file is a visual override layer. */
+
+:root {
+  --nexus-bg: #070a11;
+  --nexus-panel: rgba(12, 17, 28, .72);
+  --nexus-panel-solid: #0d1320;
+  --nexus-line: rgba(138, 158, 210, .13);
+  --nexus-line-strong: rgba(138, 158, 210, .23);
+  --nexus-text: #eaf0fb;
+  --nexus-muted: #75839b;
+  --nexus-violet: #7468ff;
+  --nexus-cyan: #3dd6ff;
+  --nexus-gradient: linear-gradient(135deg, #7468ff 0%, #9c63ff 48%, #3dd6ff 130%);
+}
+
+html, body { background: var(--nexus-bg); }
+
+body {
+  background-image:
+    linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px),
+    radial-gradient(circle at 20% -10%, rgba(116,104,255,.18), transparent 34%),
+    radial-gradient(circle at 95% 80%, rgba(61,214,255,.06), transparent 28%);
+  background-size: 32px 32px, 32px 32px, auto, auto;
+}
+
+body::before {
+  width: 900px;
+  height: 520px;
+  background: radial-gradient(circle, rgba(116,104,255,.13), rgba(61,214,255,.025) 48%, transparent 72%);
+  filter: blur(80px);
+}
+
+.sidebar {
+  background: rgba(6, 10, 17, .82) !important;
+  border-right: 1px solid var(--nexus-line) !important;
+  box-shadow: 20px 0 70px rgba(0,0,0,.18);
+  backdrop-filter: blur(22px);
+}
+
+.sidebar-brand {
+  gap: 11px !important;
+  letter-spacing: -.04em;
+}
+
+.sidebar-brand > i {
+  width: 34px !important;
+  height: 34px !important;
+  display: grid !important;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--nexus-gradient) !important;
+  box-shadow: 0 9px 30px rgba(116,104,255,.25);
+}
+
+.sidebar-brand span {
+  font-size: 18px !important;
+  font-weight: 800 !important;
+}
+
+.sidebar-menu-label {
+  color: #4f5c73 !important;
+  letter-spacing: .16em !important;
+}
+
+.sidebar-link {
+  border-color: transparent !important;
+  color: #8c99af !important;
+}
+
+.sidebar-link:hover {
+  background: rgba(116,104,255,.06) !important;
+  color: #e8edfa !important;
+}
+
+.sidebar-link.active {
+  background: linear-gradient(90deg, rgba(116,104,255,.13), rgba(116,104,255,.035)) !important;
+  border-color: rgba(116,104,255,.16) !important;
+  color: #f3f5ff !important;
+}
+
+.sidebar-link.active::after {
+  background: var(--nexus-gradient) !important;
+  box-shadow: 0 0 16px rgba(116,104,255,.55);
+}
+
+.sidebar-link.active .nav-icon {
+  background: var(--nexus-gradient) !important;
+}
+
+.topbar {
+  background: rgba(7,10,17,.70) !important;
+  border-bottom: 1px solid var(--nexus-line) !important;
+  backdrop-filter: blur(22px);
+}
+
+.topbar-title h6 {
+  color: #e7ecf7 !important;
+  font-size: 14px !important;
+  letter-spacing: -.01em;
+}
+
+.breadcrumb-item { color: #65728a !important; }
+.breadcrumb-item a { color: #8e9fff !important; }
+
+.page-container {
+  padding: 30px 34px !important;
+}
+
+.page-header {
+  margin-bottom: 22px !important;
+}
+
+.page-header h4 {
+  font-size: clamp(22px, 2vw, 29px) !important;
+  letter-spacing: -.045em !important;
+}
+
+.page-subtitle {
+  color: #6f7d96 !important;
+}
+
+.glass-card,
+.chart-card,
+.kpi-card,
+.data-table-wrap,
+.module-card,
+.widget-card {
+  background: var(--nexus-panel) !important;
+  border: 1px solid var(--nexus-line) !important;
+  box-shadow: 0 24px 70px rgba(0,0,0,.22) !important;
+  backdrop-filter: blur(20px);
+}
+
+.glass-card:hover,
+.chart-card:hover,
+.kpi-card:hover {
+  border-color: var(--nexus-line-strong) !important;
+  box-shadow: 0 30px 90px rgba(0,0,0,.30), 0 0 40px rgba(116,104,255,.06) !important;
+}
+
+.kpi-card {
+  border-radius: 18px !important;
+  padding: 21px !important;
+}
+
+.kpi-value { font-size: 1.65rem !important; }
+.kpi-label { color: #69778f !important; }
+
+.btn-primary {
+  background: var(--nexus-gradient) !important;
+  border: 0 !important;
+  box-shadow: 0 10px 28px rgba(116,104,255,.20) !important;
+}
+
+.btn-primary:hover { transform: translateY(-1px); }
+
+.btn-outline-primary {
+  color: #9ba8ff !important;
+  border-color: rgba(116,104,255,.32) !important;
+}
+.btn-outline-primary:hover {
+  color: #fff !important;
+  background: rgba(116,104,255,.12) !important;
+}
+
+.form-control, .form-select {
+  background: rgba(4,8,14,.55) !important;
+  border-color: rgba(138,158,210,.12) !important;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: rgba(116,104,255,.55) !important;
+  box-shadow: 0 0 0 4px rgba(116,104,255,.09) !important;
+}
+
+.data-table thead th {
+  color: #69778e !important;
+  font-size: 10px !important;
+  letter-spacing: .11em !important;
+  text-transform: uppercase;
+}
+
+.data-table tbody tr {
+  border-color: rgba(138,158,210,.07) !important;
+}
+
+.data-table tbody tr:hover {
+  background: rgba(116,104,255,.035) !important;
+}
+
+.project-room-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  color: #9aa8ff;
+  background: rgba(116,104,255,.08);
+  border: 1px solid rgba(116,104,255,.14);
+  font: 700 9px/1 'JetBrains Mono', monospace;
+  letter-spacing: .05em;
+}
+
+.room-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+  background: #46dfa5;
+  box-shadow: 0 0 10px rgba(70,223,165,.65);
+}
+
+.nexus-room-modal {
+  background: #0d1320 !important;
+  border: 1px solid var(--nexus-line-strong) !important;
+}
+
+.room-code-input {
+  font-family: 'JetBrains Mono', monospace !important;
+  font-size: 20px !important;
+  letter-spacing: .12em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+@media (max-width: 900px) {
+  .page-container { padding: 24px 18px !important; }
+}
+
+@media (max-width: 768px) {
+  .main-content { margin-left: 0 !important; }
+}
+/* =========================================================
+   OPSPILOT — CLEAN LIGHT / DARK THEME
+   ========================================================= */
+
+/* =========================================================
+   LIGHT MODE — PURE WHITE
+   ========================================================= */
+
+html[data-theme="light"],
+html[data-theme="light"] body {
+    background: #ffffff !important;
+    color: #111827 !important;
+}
+
+/* Main application surfaces */
+html[data-theme="light"] .app,
+html[data-theme="light"] .dashboard,
+html[data-theme="light"] .main-content,
+html[data-theme="light"] .content,
+html[data-theme="light"] .topbar,
+html[data-theme="light"] .header,
+html[data-theme="light"] .navbar,
+html[data-theme="light"] .sidebar,
+html[data-theme="light"] .side-nav {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #111827 !important;
+}
+
+/* =========================================================
+   LIGHT MODE — DASHBOARD CARDS
+   ========================================================= */
+
+html[data-theme="light"] .card,
+html[data-theme="light"] .stat-card,
+html[data-theme="light"] .dashboard-card,
+html[data-theme="light"] .stat,
+html[data-theme="light"] .metric-card {
+    background: #ffffff !important;
+    background-image: none !important;
+
+    border: 1px solid #e5e7eb !important;
+
+    color: #111827 !important;
+
+    box-shadow:
+        0 1px 3px rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Remove dark pseudo-element overlays */
+html[data-theme="light"] .card::before,
+html[data-theme="light"] .card::after,
+html[data-theme="light"] .stat-card::before,
+html[data-theme="light"] .stat-card::after,
+html[data-theme="light"] .dashboard-card::before,
+html[data-theme="light"] .dashboard-card::after {
+    background: transparent !important;
+    background-image: none !important;
+    opacity: 0 !important;
+}
+
+/* Card headings */
+html[data-theme="light"] .card h1,
+html[data-theme="light"] .card h2,
+html[data-theme="light"] .card h3,
+html[data-theme="light"] .card h4,
+html[data-theme="light"] .stat-card h1,
+html[data-theme="light"] .stat-card h2,
+html[data-theme="light"] .stat-card h3,
+html[data-theme="light"] .stat-card h4,
+html[data-theme="light"] .dashboard-card h1,
+html[data-theme="light"] .dashboard-card h2,
+html[data-theme="light"] .dashboard-card h3,
+html[data-theme="light"] .dashboard-card h4 {
+    color: #111827 !important;
+}
+
+/* Card normal text */
+html[data-theme="light"] .card p,
+html[data-theme="light"] .card span,
+html[data-theme="light"] .stat-card p,
+html[data-theme="light"] .stat-card span,
+html[data-theme="light"] .dashboard-card p,
+html[data-theme="light"] .dashboard-card span {
+    color: #64748b !important;
+}
+
+/* =========================================================
+   LIGHT MODE — NAVIGATION
+   ========================================================= */
+
+html[data-theme="light"] .sidebar,
+html[data-theme="light"] .side-nav {
+    border-right: 1px solid #e5e7eb !important;
+}
+
+html[data-theme="light"] .sidebar a,
+html[data-theme="light"] .side-nav a {
+    color: #64748b !important;
+}
+
+html[data-theme="light"] .sidebar a:hover,
+html[data-theme="light"] .side-nav a:hover {
+    color: #111827 !important;
+    background: #f8fafc !important;
+}
+
+
+/* =========================================================
+   DARK MODE — PURE BLACK
+   ========================================================= */
+
+html[data-theme="dark"],
+html[data-theme="dark"] body {
+    background: #000000 !important;
+    color: #ffffff !important;
+}
+
+html[data-theme="dark"] .app,
+html[data-theme="dark"] .dashboard,
+html[data-theme="dark"] .main-content,
+html[data-theme="dark"] .content,
+html[data-theme="dark"] .topbar,
+html[data-theme="dark"] .header,
+html[data-theme="dark"] .navbar,
+html[data-theme="dark"] .sidebar,
+html[data-theme="dark"] .side-nav {
+    background: #000000 !important;
+    background-image: none !important;
+    color: #ffffff !important;
+}
+
+/* Dark cards */
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .stat-card,
+html[data-theme="dark"] .dashboard-card,
+html[data-theme="dark"] .stat,
+html[data-theme="dark"] .metric-card {
+    background: #000000 !important;
+    background-image: none !important;
+
+    border: 1px solid #1f2937 !important;
+
+    color: #ffffff !important;
+
+    box-shadow:
+        0 1px 3px rgba(255, 255, 255, 0.03) !important;
+}
+
+/* Remove unwanted overlays */
+html[data-theme="dark"] .card::before,
+html[data-theme="dark"] .card::after,
+html[data-theme="dark"] .stat-card::before,
+html[data-theme="dark"] .stat-card::after,
+html[data-theme="dark"] .dashboard-card::before,
+html[data-theme="dark"] .dashboard-card::after {
+    background: transparent !important;
+    background-image: none !important;
+    opacity: 0 !important;
+}
+
+/* Dark card text */
+html[data-theme="dark"] .card h1,
+html[data-theme="dark"] .card h2,
+html[data-theme="dark"] .card h3,
+html[data-theme="dark"] .card h4,
+html[data-theme="dark"] .stat-card h1,
+html[data-theme="dark"] .stat-card h2,
+html[data-theme="dark"] .stat-card h3,
+html[data-theme="dark"] .stat-card h4,
+html[data-theme="dark"] .dashboard-card h1,
+html[data-theme="dark"] .dashboard-card h2,
+html[data-theme="dark"] .dashboard-card h3,
+html[data-theme="dark"] .dashboard-card h4 {
+    color: #ffffff !important;
+}
+
+html[data-theme="dark"] .card p,
+html[data-theme="dark"] .card span,
+html[data-theme="dark"] .stat-card p,
+html[data-theme="dark"] .stat-card span,
+html[data-theme="dark"] .dashboard-card p,
+html[data-theme="dark"] .dashboard-card span {
+    color: #9ca3af !important;
+}

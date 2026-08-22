@@ -1,89 +1,97 @@
-const Invitation = require("../models/Invitation");
-const Team = require("../models/Team");
-const User = require("../models/User");
+const Invitation = require('../models/Invitation');
+const Team = require('../models/Team');
+const User = require('../models/User');
 
 exports.joinTeam = async (req, res) => {
   try {
-    const { code } = req.body;
+    const code = String(req.body.code || '').trim().toUpperCase();
 
-    // Find invitation
     const invitation = await Invitation.findOne({ code });
 
     if (!invitation) {
       return res.status(404).json({
         success: false,
-        message: "Invalid invitation code",
+        message: 'Invalid invitation code',
       });
     }
 
-    // Check if invitation is active
-if (!invitation.isActive) {
-    return res.status(400).json({
+    if (String(invitation.company) !== String(req.companyId)) {
+      return res.status(403).json({
         success: false,
-        message: "Invitation has been deactivated",
-    });
-}
+        message: 'This invitation belongs to another company.',
+      });
+    }
 
-// Check expiry
-if (new Date() > invitation.expiresAt) {
-    return res.status(400).json({
+    if (!invitation.isActive) {
+      return res.status(400).json({
         success: false,
-        message: "Invitation has expired",
-    });
-}
+        message: 'Invitation has been deactivated',
+      });
+    }
 
-// Check maximum uses
-if (invitation.currentUses >= invitation.maxUses) {
-    return res.status(400).json({
+    if (new Date() > invitation.expiresAt) {
+      return res.status(400).json({
         success: false,
-        message: "Invitation usage limit reached",
-    });
-}
+        message: 'Invitation has expired',
+      });
+    }
 
-// Find Team
-const team = await Team.findById(invitation.team);
-
-if (!team) {
-    return res.status(404).json({
+    if (invitation.currentUses >= invitation.maxUses) {
+      return res.status(400).json({
         success: false,
-        message: "Team not found",
+        message: 'Invitation usage limit reached',
+      });
+    }
+
+    const team = await Team.findOne({
+      _id: invitation.team,
+      company: req.companyId,
+      isActive: true,
     });
-}
 
-// Find Logged-in User
-const user = await User.findById(req.user._id);
-
-// Already in a team?
-if (user.teamId) {
-    return res.status(400).json({
+    if (!team) {
+      return res.status(404).json({
         success: false,
-        message: "You are already a member of a team.",
+        message: 'Team not found',
+      });
+    }
+
+    const user = await User.findById(req.userId);
+
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: 'Authenticated user not found',
+      });
+    }
+
+    const alreadyMember = team.members.some(
+      member => member.user?.toString() === user._id.toString()
+    );
+
+    if (!alreadyMember) {
+      team.members.push({ user: user._id });
+      await team.save();
+    }
+
+    user.teamId = team._id;
+    user.workspaceId = team.workspace;
+    await user.save();
+
+    if (!alreadyMember) {
+      invitation.currentUses += 1;
+      await invitation.save();
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Successfully joined the team.',
+      team: {
+        id: team._id,
+        name: team.name,
+        workspace: team.workspace,
+      },
     });
-}
-
-// Update User
-user.teamId = team._id;
-user.workspaceId = team.workspace;
-
-await user.save();
-
-// Add user to Team
-team.members.push({
-    user: user._id,
-});
-
-await team.save();
-
-// Update invitation usage
-invitation.currentUses += 1;
-
-await invitation.save();
-
-return res.status(200).json({
-    success: true,
-    message: "Successfully joined the team.",
-});
-
   } catch (error) {
     return res.status(500).json({
       success: false,
