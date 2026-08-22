@@ -1,7 +1,6 @@
 /**
  * @file sidebar.css
- * @description Redesigned sidebar — sleek left rail with colored icon pills,
- *              clear section labels, and a bold brand mark.
+ * @description Premium redesigned sidebar — left rail glass panel with custom active gradients and glowing hover pills.
  */
 
 /* ── Sidebar Shell ──────────────────────────────────────────────────────── */
@@ -11,12 +10,14 @@
   left: 0;
   width: var(--sidebar-width);
   height: 100vh;
-  background: #0a0d14;
-  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  background: hsla(240, 10%, 5%, 0.6);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-right: 1px solid var(--border-glass);
   display: flex;
   flex-direction: column;
   z-index: 100;
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: var(--transition-smooth);
   overflow: hidden;
 }
 
@@ -31,7 +32,7 @@ body.sidebar-collapsed .topbar {
   left: 0 !important;
 }
 
-/* Subtle top gradient accent */
+/* Top linear gradient strip */
 .sidebar::before {
   content: '';
   position: absolute;
@@ -39,8 +40,8 @@ body.sidebar-collapsed .topbar {
   left: 0;
   right: 0;
   height: 2px;
-  background: linear-gradient(90deg, #6366f1, #a855f7, #ec4899);
-  z-index: 1;
+  background: var(--accent-gradient);
+  z-index: 2;
 }
 
 /* ── Brand Header ────────────────────────────────────────────────────────── */
@@ -48,36 +49,38 @@ body.sidebar-collapsed .topbar {
   height: var(--topbar-height);
   display: flex;
   align-items: center;
-  padding: 0 20px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 0 24px;
+  border-bottom: 1px solid var(--border-glass);
+  background: rgba(0, 0, 0, 0.05);
 }
 
 .sidebar-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   text-decoration: none;
 }
 
 .sidebar-brand i {
-  width: 36px;
-  height: 36px;
-  background: linear-gradient(135deg, #6366f1, #a855f7);
-  border-radius: 10px;
+  width: 34px;
+  height: 34px;
+  background: var(--accent-gradient);
+  border-radius: 9px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
+  font-size: 17px;
   color: #ffffff;
   flex-shrink: 0;
+  box-shadow: 0 4px 12px var(--accent-glow);
 }
 
 .sidebar-brand span {
   font-family: var(--font-heading);
   font-weight: 800;
   font-size: 18px;
-  letter-spacing: -0.03em;
-  background: linear-gradient(135deg, #e2e8f0 0%, #94a3b8 100%);
+  letter-spacing: -0.04em;
+  background: linear-gradient(135deg, hsl(210, 40%, 98%) 0%, hsl(215, 25%, 72%) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -86,7 +89,7 @@ body.sidebar-collapsed .topbar {
 /* ── Navigation Menu ─────────────────────────────────────────────────────── */
 .sidebar-menu {
   flex-grow: 1;
-  padding: 20px 12px;
+  padding: 24px 14px;
   overflow-y: auto;
   list-style: none;
   scrollbar-width: none;
@@ -96,100 +99,120 @@ body.sidebar-collapsed .topbar {
 .sidebar-menu-label {
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(148, 163, 184, 0.5);
+  color: var(--text-muted);
+  opacity: 0.6;
   padding: 0 12px;
-  margin: 16px 0 8px;
+  margin: 20px 0 8px;
 }
 
 .sidebar-item {
-  margin-bottom: 3px;
+  margin-bottom: 4px;
 }
 
 .sidebar-link {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  color: #64748b;
+  padding: 8px 12px;
+  border-radius: var(--border-radius-md);
+  color: var(--text-secondary);
   text-decoration: none;
-  font-weight: 600;
+  font-weight: 500;
   font-size: 13.5px;
-  transition: all 0.2s ease;
+  transition: var(--transition-smooth);
   position: relative;
+  border: 1px solid transparent;
 }
 
 .sidebar-link .nav-icon {
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.04);
+  background: hsla(240, 100%, 100%, 0.03);
+  border: 1px solid hsla(0, 0%, 100%, 0.04);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
-  transition: all 0.2s ease;
+  font-size: 14px;
+  transition: var(--transition-smooth);
   flex-shrink: 0;
+  color: var(--text-muted);
 }
 
 .sidebar-link:hover {
-  color: #e2e8f0;
-  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+  background: var(--bg-hover);
+  border-color: hsla(0, 0%, 100%, 0.03);
 }
 
 .sidebar-link:hover .nav-icon {
-  background: rgba(99, 102, 241, 0.15);
-  color: #818cf8;
+  background: hsla(245, 100%, 65%, 0.15);
+  border-color: hsla(245, 100%, 65%, 0.25);
+  color: var(--primary-400);
+  transform: scale(1.05);
 }
 
 /* Active state */
 .sidebar-link.active {
   color: #ffffff;
-  background: rgba(99, 102, 241, 0.12);
+  background: hsla(245, 100%, 65%, 0.08);
+  border-color: hsla(245, 100%, 65%, 0.18);
+  font-weight: 600;
+  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .sidebar-link.active .nav-icon {
-  background: linear-gradient(135deg, #6366f1, #a855f7);
+  background: var(--accent-gradient);
+  border-color: hsla(0, 0%, 100%, 0.1);
   color: #ffffff;
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+  box-shadow: 0 4px 14px var(--accent-glow);
 }
 
 .sidebar-link.active::after {
   content: '';
   position: absolute;
-  right: 0;
+  right: -14px;
   top: 25%;
   height: 50%;
   width: 3px;
   border-radius: 3px 0 0 3px;
-  background: linear-gradient(180deg, #6366f1, #a855f7);
+  background: var(--accent-gradient);
 }
 
 /* ── Footer ──────────────────────────────────────────────────────────────── */
 .sidebar-footer {
   padding: 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid var(--border-glass);
+  background: rgba(0, 0, 0, 0.05);
 }
 
 .user-profile-summary {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--border-radius-md);
+  background: hsla(240, 100%, 100%, 0.015);
+  border: 1px solid var(--border-glass);
+  transition: var(--transition-smooth);
+}
+
+.user-profile-summary:hover {
+  background: hsla(240, 100%, 100%, 0.035);
+  border-color: var(--border-hover);
+  transform: translateY(-2px);
 }
 
 .user-avatar {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: 8px;
   object-fit: cover;
-  border: 2px solid rgba(99, 102, 241, 0.4);
+  border: 2px solid hsla(245, 100%, 65%, 0.4);
   flex-shrink: 0;
+  box-shadow: 0 0 10px var(--accent-glow);
 }
 
 .user-meta {
@@ -200,8 +223,8 @@ body.sidebar-collapsed .topbar {
 
 .user-name {
   font-size: 13px;
-  font-weight: 700;
-  color: #e2e8f0;
+  font-weight: 600;
+  color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -209,8 +232,9 @@ body.sidebar-collapsed .topbar {
 
 .user-role {
   font-size: 10px;
-  color: #475569;
+  color: var(--text-muted);
   text-transform: uppercase;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
 }
+

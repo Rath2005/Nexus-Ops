@@ -1,39 +1,40 @@
 /**
  * @file widgets.css
- * @description Styles for advanced elements like tables, Kanban columns, calendar, modals, and charts.
+ * @description Premium styling for tables, Kanban columns, calendars, notification drawers, and overlays.
  */
 
-/* ── 1. Modern Tables ────────────────────────────────────────────────────── */
+/* ── 1. Modern Premium Tables ────────────────────────────────────────────── */
 .table-responsive {
   border-radius: var(--border-radius-lg);
   overflow: hidden;
   border: 1px solid var(--border-glass);
+  background: var(--bg-glass);
+  box-shadow: var(--shadow-glass);
 }
 
 .table-premium {
   width: 100%;
   border-collapse: collapse;
-  background: var(--bg-glass);
   text-align: left;
 }
 
 .table-premium th {
-  padding: 18px 24px;
-  background: rgba(255, 255, 255, 0.02);
+  padding: 16px 24px;
+  background: hsla(240, 10%, 6%, 0.4);
   color: var(--text-secondary);
   font-family: var(--font-heading);
-  font-size: 13px;
+  font-size: 11.5px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
   border-bottom: 1px solid var(--border-glass);
 }
 
 .table-premium td {
-  padding: 18px 24px;
+  padding: 16px 24px;
   color: var(--text-primary);
   border-bottom: 1px solid var(--border-glass);
-  font-size: 14px;
+  font-size: 13.5px;
   vertical-align: middle;
   transition: var(--transition-smooth);
 }
@@ -43,7 +44,7 @@
 }
 
 .table-premium tr:hover td {
-  background: rgba(255, 255, 255, 0.02);
+  background: hsla(240, 100%, 100%, 0.015);
 }
 
 /* ── 2. Glassmorphic Modals ──────────────────────────────────────────────── */
@@ -53,26 +54,27 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(11, 15, 25, 0.7);
-  backdrop-filter: blur(10px);
+  background: rgba(8, 10, 15, 0.75);
+  backdrop-filter: blur(12px);
   display: none;
   align-items: center;
   justify-content: center;
   z-index: 1000;
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .modal-premium {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-glass);
+  background: var(--bg-glass);
+  backdrop-filter: blur(25px);
+  border: 1px solid var(--border-hover);
   border-radius: var(--border-radius-lg);
   box-shadow: var(--shadow-glass);
   width: 100%;
   max-width: 600px;
   overflow: hidden;
-  transform: scale(0.9);
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform: scale(0.95);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .modal-header {
@@ -84,8 +86,9 @@
 }
 
 .modal-title {
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 700;
+  font-family: var(--font-heading);
 }
 
 .modal-close {
@@ -106,12 +109,12 @@
 }
 
 .modal-footer {
-  padding: 20px 24px;
+  padding: 16px 24px;
   border-top: 1px solid var(--border-glass);
   display: flex;
   justify-content: flex-end;
   gap: 12px;
-  background: rgba(0, 0, 0, 0.05);
+  background: rgba(0, 0, 0, 0.1);
 }
 
 /* ── 3. Kanban Boards ───────────────────────────────────────────────────── */
@@ -123,11 +126,11 @@
 }
 
 .kanban-column {
-  background: rgba(255, 255, 255, 0.01);
+  background: hsla(240, 10%, 6%, 0.3);
   border: 1px solid var(--border-glass);
   border-radius: var(--border-radius-lg);
   padding: 20px;
-  min-height: 500px;
+  min-height: 550px;
   display: flex;
   flex-direction: column;
 }
@@ -140,10 +143,10 @@
 }
 
 .kanban-column-title {
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -156,19 +159,21 @@
   padding: 16px;
   margin-bottom: 12px;
   cursor: grab;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
   transition: var(--transition-smooth);
 }
 
 .kanban-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--accent-primary);
+  transform: translateY(-3px) scale(1.02);
+  border-color: var(--border-hover);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.4), 0 0 15px var(--accent-glow);
 }
 
 .kanban-card-title {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
   margin-bottom: 8px;
+  color: var(--text-primary);
 }
 
 .kanban-card-meta {
@@ -186,6 +191,7 @@
   border: 1px solid var(--border-glass);
   border-radius: var(--border-radius-lg);
   padding: 24px;
+  box-shadow: var(--shadow-glass);
 }
 
 .calendar-header {
@@ -204,14 +210,15 @@
 .calendar-day-header {
   text-align: center;
   font-weight: 700;
-  font-size: 12px;
+  font-size: 11px;
   text-transform: uppercase;
   color: var(--text-muted);
   padding: 10px 0;
+  letter-spacing: 0.08em;
 }
 
 .calendar-day {
-  background: rgba(255, 255, 255, 0.02);
+  background: hsla(240, 100%, 100%, 0.015);
   border: 1px solid var(--border-glass);
   border-radius: var(--border-radius-sm);
   min-height: 100px;
@@ -221,7 +228,9 @@
 }
 
 .calendar-day:hover {
-  background: rgba(255, 255, 255, 0.04);
+  background: hsla(240, 100%, 100%, 0.035);
+  border-color: var(--border-hover);
+  transform: translateY(-2px);
 }
 
 .calendar-day-number {
@@ -240,6 +249,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 /* ── 5. Page Header ─────────────────────────────────────────────────────── */
@@ -253,7 +263,9 @@
 .page-header h4, .page-header h5 {
   margin: 0;
   font-family: var(--font-heading);
-  font-weight: 700;
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: -0.03em;
   color: var(--text-primary);
 }
 .page-subtitle {
@@ -264,7 +276,7 @@
 .page-actions {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
@@ -275,13 +287,14 @@
   right: -420px;
   width: 400px;
   height: 100vh;
-  background: #0d1117;
-  border-left: 1px solid rgba(255,255,255,0.08);
+  background: hsla(240, 10%, 5%, 0.95);
+  backdrop-filter: blur(25px);
+  border-left: 1px solid var(--border-hover);
   z-index: 1050;
   display: flex;
   flex-direction: column;
-  transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: -12px 0 40px rgba(0,0,0,0.4);
+  transition: var(--transition-smooth);
+  box-shadow: var(--shadow-glass);
 }
 .notifications-drawer.open { right: 0; }
 
@@ -289,9 +302,9 @@
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.5);
+  background: rgba(8, 10, 15, 0.7);
   z-index: 1049;
-  backdrop-filter: blur(3px);
+  backdrop-filter: blur(10px);
 }
 .drawer-backdrop.open { display: block; }
 
@@ -300,19 +313,20 @@
   align-items: center;
   justify-content: space-between;
   padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid rgba(255,255,255,0.07);
+  border-bottom: 1px solid var(--border-glass);
 }
 .drawer-header h6 {
   margin: 0;
   font-size: 0.95rem;
   font-weight: 700;
   color: var(--text-primary);
+  font-family: var(--font-heading);
 }
 .drawer-tabs {
   display: flex;
   gap: 0.4rem;
   padding: 0.75rem 1.5rem;
-  border-bottom: 1px solid rgba(255,255,255,0.07);
+  border-bottom: 1px solid var(--border-glass);
 }
 .drawer-tab {
   background: none;
@@ -323,11 +337,12 @@
   font-weight: 600;
   color: var(--text-muted);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: var(--transition-smooth);
 }
 .drawer-tab.active {
-  background: rgba(99,102,241,0.15);
-  color: #818cf8;
+  background: hsla(245, 100%, 65%, 0.1);
+  color: var(--primary-400);
+  border: 1px solid hsla(245, 100%, 65%, 0.15);
 }
 .drawer-body {
   flex: 1;
@@ -338,7 +353,7 @@
 }
 .drawer-footer {
   padding: 1rem 1.5rem;
-  border-top: 1px solid rgba(255,255,255,0.07);
+  border-top: 1px solid var(--border-glass);
   text-align: center;
 }
 
@@ -347,19 +362,27 @@
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
-  padding: 0.875rem 1rem;
+  padding: 10px 14px;
   border-radius: 10px;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: var(--transition-smooth);
   position: relative;
+  border: 1px solid transparent;
 }
-.notif-item:hover { background: rgba(255,255,255,0.04); }
-.notif-item.unread { background: rgba(99,102,241,0.07); }
+.notif-item:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-glass);
+}
+.notif-item.unread {
+  background: hsla(245, 100%, 65%, 0.05);
+  border-color: hsla(245, 100%, 65%, 0.1);
+}
 .notif-icon {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: 8px;
-  background: rgba(255,255,255,0.06);
+  background: hsla(240, 100%, 100%, 0.03);
+  border: 1px solid var(--border-glass);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -373,15 +396,15 @@
   position: absolute;
   top: 1rem;
   right: 1rem;
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: #6366f1;
+  background: var(--accent-primary);
+  box-shadow: 0 0 8px var(--accent-glow);
 }
 
 /* ── 7. Search Overlay ──────────────────────────────────────────────────── */
 /* Override the topbar.css search-overlay for main app pages */
-/* (The topbar.css version is a slide-down strip, this is the floating card) */
 .search-overlay {
   position: fixed !important;
   top: 76px !important;
@@ -390,14 +413,15 @@
   right: auto !important;
   width: 620px !important;
   max-width: 92vw !important;
-  background: #0d1117 !important;
-  border: 1px solid rgba(255,255,255,0.1) !important;
+  background: hsla(240, 10%, 6%, 0.95) !important;
+  backdrop-filter: blur(25px) !important;
+  border: 1px solid var(--border-hover) !important;
   border-radius: 16px !important;
-  box-shadow: 0 24px 64px rgba(0,0,0,0.5) !important;
+  box-shadow: var(--shadow-glass) !important;
   z-index: 2000 !important;
   opacity: 0 !important;
   pointer-events: none !important;
-  transition: opacity 0.2s ease, top 0.2s ease !important;
+  transition: var(--transition-smooth) !important;
   padding: 0 !important;
 }
 .search-overlay.open {
@@ -409,7 +433,7 @@
   width: 100% !important;
   background: none !important;
   border: none !important;
-  border-bottom: 1px solid rgba(255,255,255,0.07) !important;
+  border-bottom: 1px solid var(--border-glass) !important;
   border-radius: 16px 16px 0 0 !important;
   padding: 1rem 1.25rem !important;
   color: var(--text-primary) !important;
@@ -437,4 +461,3 @@
   .notifications-drawer { width: 100%; right: -100%; }
   .notifications-drawer.open { right: 0; }
 }
-
