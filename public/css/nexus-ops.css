@@ -418,3 +418,222 @@ html[data-theme="dark"] .dashboard-card p,
 html[data-theme="dark"] .dashboard-card span {
     color: #9ca3af !important;
 }
+
+/* =========================================================
+   AUTH PAGE — FORCE TWO-PANEL LAYOUT
+   ========================================================= */
+
+.auth-container {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 100vh !important;
+    overflow: hidden !important;
+}
+
+.auth-panel-left {
+    display: flex !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    min-height: 100vh !important;
+}
+
+.auth-panel-right {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    position: relative !important;
+    z-index: 10 !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    min-height: 100vh !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 2rem !important;
+    background: var(--bg-primary) !important;
+}
+
+.auth-form-card {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    width: 100% !important;
+    max-width: 460px !important;
+    position: relative !important;
+    z-index: 11 !important;
+}
+
+/* =========================================================
+   AUTH PAGE — MOBILE
+   ========================================================= */
+
+@media (max-width: 768px) {
+    .auth-container {
+        grid-template-columns: 1fr !important;
+    }
+
+    .auth-panel-left {
+        display: none !important;
+    }
+
+    .auth-panel-right {
+        display: flex !important;
+        min-height: 100vh !important;
+        padding: 1.5rem 1rem !important;
+    }
+}
+
+/* =========================================================
+   OPSPILOT — FINAL LIGHT THEME OVERRIDES
+   ========================================================= */
+
+html[data-theme="light"] body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #111827 !important;
+}
+
+/* Main layout */
+html[data-theme="light"] .app,
+html[data-theme="light"] .dashboard,
+html[data-theme="light"] .main-content,
+html[data-theme="light"] .content {
+    background: #ffffff !important;
+    background-image: none !important;
+}
+
+/* Sidebar */
+html[data-theme="light"] .sidebar,
+html[data-theme="light"] .side-nav {
+    background: #ffffff !important;
+    background-image: none !important;
+    border-right: 1px solid #e5e7eb !important;
+    box-shadow: none !important;
+}
+
+/* Topbar */
+html[data-theme="light"] .topbar,
+html[data-theme="light"] .header,
+html[data-theme="light"] .navbar {
+    background: #ffffff !important;
+    background-image: none !important;
+    border-bottom: 1px solid #e5e7eb !important;
+    box-shadow: none !important;
+}
+
+/* =========================================================
+   DASHBOARD CARDS — PURE WHITE
+   ========================================================= */
+
+html[data-theme="light"] .glass-card,
+html[data-theme="light"] .chart-card,
+html[data-theme="light"] .kpi-card,
+html[data-theme="light"] .data-table-wrap,
+html[data-theme="light"] .module-card,
+html[data-theme="light"] .widget-card,
+html[data-theme="light"] .card,
+html[data-theme="light"] .stat-card,
+html[data-theme="light"] .dashboard-card,
+html[data-theme="light"] .stat,
+html[data-theme="light"] .metric-card {
+    background: #ffffff !important;
+    background-image: none !important;
+    border: 1px solid #e5e7eb !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+    color: #111827 !important;
+    backdrop-filter: none !important;
+}
+
+/* Remove dark decorative overlays */
+html[data-theme="light"] .glass-card::before,
+html[data-theme="light"] .glass-card::after,
+html[data-theme="light"] .chart-card::before,
+html[data-theme="light"] .chart-card::after,
+html[data-theme="light"] .kpi-card::before,
+html[data-theme="light"] .kpi-card::after,
+html[data-theme="light"] .dashboard-card::before,
+html[data-theme="light"] .dashboard-card::after,
+html[data-theme="light"] .card::before,
+html[data-theme="light"] .card::after,
+html[data-theme="light"] .stat-card::before,
+html[data-theme="light"] .stat-card::after {
+    background: none !important;
+    background-image: none !important;
+    opacity: 0 !important;
+    box-shadow: none !important;
+}
+
+/* =========================================================
+   CARD TEXT
+   ========================================================= */
+
+html[data-theme="light"] .kpi-card h1,
+html[data-theme="light"] .kpi-card h2,
+html[data-theme="light"] .kpi-card h3,
+html[data-theme="light"] .kpi-card h4,
+html[data-theme="light"] .kpi-card h5,
+html[data-theme="light"] .kpi-card h6,
+html[data-theme="light"] .kpi-card .kpi-value,
+html[data-theme="light"] .dashboard-card h1,
+html[data-theme="light"] .dashboard-card h2,
+html[data-theme="light"] .dashboard-card h3,
+html[data-theme="light"] .dashboard-card h4,
+html[data-theme="light"] .chart-card h1,
+html[data-theme="light"] .chart-card h2,
+html[data-theme="light"] .chart-card h3,
+html[data-theme="light"] .chart-card h4 {
+    color: #111827 !important;
+}
+
+html[data-theme="light"] .kpi-label,
+html[data-theme="light"] .dashboard-card p,
+html[data-theme="light"] .dashboard-card span,
+html[data-theme="light"] .chart-card p,
+html[data-theme="light"] .chart-card span {
+    color: #64748b !important;
+}
+
+/* =========================================================
+   LIGHT MODE — NAVIGATION TEXT
+   ========================================================= */
+
+html[data-theme="light"] .sidebar-brand span {
+    color: #1e293b !important;
+}
+
+html[data-theme="light"] .sidebar-menu-label {
+    color: #94a3b8 !important;
+}
+
+html[data-theme="light"] .sidebar-link {
+    color: #64748b !important;
+}
+
+html[data-theme="light"] .sidebar-link:hover {
+    background: #f8fafc !important;
+    color: #111827 !important;
+}
+
+html[data-theme="light"] .sidebar-link.active {
+    background: #f5f3ff !important;
+    color: #111827 !important;
+    border-color: #e9d5ff !important;
+}
+
+/* =========================================================
+   LIGHT MODE — PAGE TEXT
+   ========================================================= */
+
+html[data-theme="light"] .topbar-title h6,
+html[data-theme="light"] .page-header h4 {
+    color: #111827 !important;
+}
+
+html[data-theme="light"] .breadcrumb-item {
+    color: #64748b !important;
+}
+
+html[data-theme="light"] .page-subtitle {
+    color: #64748b !important;
+}
