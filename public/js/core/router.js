@@ -66,12 +66,12 @@ const router = {
     }
 
     if (window.auth?.isAuthenticated() && isAuthPage) {
-      window.location.href = '/dashboard';
+      window.location.href = '/magazine/dashboard';
       return;
     }
 
     // Default route mapping
-    const cleanPath = path === '/' ? '/dashboard' : path;
+    const cleanPath = path === '/' ? '/magazine' : path;
     const handler = this.routes[cleanPath] || this.routes['*'];
 
     if (handler) {

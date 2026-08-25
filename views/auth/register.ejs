@@ -1,241 +1,258 @@
+<!-- views/auth/register.ejs -->
 
-<div class="auth-container">
-  <!-- Left Panel: Branding -->
-  <div class="auth-panel-left">
-    <div class="auth-branding">
-      <div class="brand-logo-wrap">
-        <i class="bi bi-bounding-box-circles brand-icon"></i>
-      </div>
-      <h1 class="brand-title">Nexus Ops</h1>
-      <p class="brand-tagline">Set up your company workspace in minutes</p>
-    </div>
-    <div class="auth-features">
-      <div class="auth-feature-item">
-        <i class="bi bi-building-fill"></i>
-        <span>Full multi-tenant workspace isolation</span>
-      </div>
-      <div class="auth-feature-item">
-        <i class="bi bi-people-fill"></i>
-        <span>Invite unlimited team members</span>
-      </div>
-      <div class="auth-feature-item">
-        <i class="bi bi-shield-lock-fill"></i>
-        <span>Role-based access control built-in</span>
-      </div>
-    </div>
-    <div class="auth-panel-footer">
-      <span>&copy; <%= new Date().getFullYear() %> Nexus Ops. All rights reserved.</span>
+<div style="display: grid; grid-template-columns: 1fr; min-height: 100vh; width: 100%;">
+  
+  <!-- Left Side: Editorial Image & Branding (Hidden on mobile) -->
+  <div style="display: none; position: relative; background-color: var(--muted); border-right: 1px solid var(--border); overflow: hidden;" id="auth-image-panel">
+    <img src="/images/editorial/space-2.png" alt="Brutalist Rusted Steel Structure" style="width: 100%; height: 100%; object-fit: cover; filter: grayscale(15%);">
+    <div class="hero-mask"></div>
+    <div style="position: absolute; bottom: 4rem; left: 4rem; z-index: 10; color: var(--primary-foreground); max-width: 500px;">
+      <p class="micro-label" style="color: var(--background); margin-bottom: 1.5rem; opacity: 0.85; border-color: var(--background);">Operational Expansion</p>
+      <h1 class="display-serif" style="color: var(--background); font-size: 4rem; margin-bottom: 1.5rem;">Join Network</h1>
+      <p style="color: var(--background); font-weight: 300; opacity: 0.75; font-size: 1.05rem;">
+        Initialize your corporate node. Coordinate your teams, assets, and project boards within an environment of visual absolute purity.
+      </p>
     </div>
   </div>
 
-  <!-- Right Panel: Multi-step Registration Form -->
-  <div class="auth-panel-right">
-    <div class="auth-form-card">
-      <div class="auth-form-header">
-        <h2>Create your workspace</h2>
-        <p>Start your free trial — no credit card required</p>
+  <!-- Right Side: Minimalist Multi-step Form -->
+  <div style="display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 3rem 2rem; background-color: var(--background);">
+    <div style="width: 100%; max-width: 500px; display: grid; gap: 2.5rem;">
+      
+      <!-- Back Link & Header -->
+      <div>
+        <a href="/magazine" style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.15em; color: var(--muted-text); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem;">
+          <i data-lucide="arrow-left" style="width: 0.9rem; height: 0.9rem; stroke-width: 1.7;"></i>
+          <span>Back to Journal</span>
+        </a>
+        <h2 class="display-serif" style="font-size: 2.5rem; margin-bottom: 0.5rem;">New Workspace.</h2>
+        <p style="color: var(--muted-text); font-weight: 300; font-size: 0.95rem;">Configure your organizational parameters and admin account.</p>
       </div>
 
-      <!-- Step Progress -->
-      <div class="step-progress mb-4">
-        <div class="step-item active" data-step="1">
-          <div class="step-circle">1</div>
-          <span class="step-label">Account</span>
+      <!-- Step Progress Header -->
+      <div style="display: flex; align-items: center; gap: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 1.5rem;" id="step-progress-indicator">
+        <div style="display: flex; align-items: center; gap: 0.5rem;" class="step-progress-item" data-step="1">
+          <span style="font-family: var(--font-serif); font-size: 1.5rem; line-height: 1; color: var(--accent);" id="step-num-1">01</span>
+          <span style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600;">Account</span>
         </div>
-        <div class="step-line"></div>
-        <div class="step-item" data-step="2">
-          <div class="step-circle">2</div>
-          <span class="step-label">Company</span>
+        <div style="width: 2rem; height: 1px; background-color: var(--border);"></div>
+        <div style="display: flex; align-items: center; gap: 0.5rem; opacity: 0.4;" class="step-progress-item" data-step="2">
+          <span style="font-family: var(--font-serif); font-size: 1.5rem; line-height: 1; color: var(--foreground);" id="step-num-2">02</span>
+          <span style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600;">Company</span>
         </div>
-        <div class="step-line"></div>
-        <div class="step-item" data-step="3">
-          <div class="step-circle">3</div>
-          <span class="step-label">Done</span>
+        <div style="width: 2rem; height: 1px; background-color: var(--border);"></div>
+        <div style="display: flex; align-items: center; gap: 0.5rem; opacity: 0.4;" class="step-progress-item" data-step="3">
+          <span style="font-family: var(--font-serif); font-size: 1.5rem; line-height: 1; color: var(--foreground);" id="step-num-3">03</span>
+          <span style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600;">Complete</span>
         </div>
       </div>
 
-      <div id="register-alert" class="alert d-none" role="alert"></div>
+      <!-- Alert Box -->
+      <div id="register-alert" style="display: none; background-color: var(--accent); color: var(--background); padding: 1rem 1.25rem; border-radius: var(--radius); font-size: 0.85rem; line-height: 1.5;"></div>
 
-      <!-- Step 1: Personal Info -->
+      <!-- Step 1: Personal Account Info -->
       <div class="reg-step" id="step-1">
-        <form id="step1-form" novalidate>
-          <div class="row g-3">
-            <div class="col-md-6">
+        <form id="step1-form" novalidate style="display: grid; gap: 1.5rem;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;">
+            <div class="form-group" style="margin:0;">
               <label for="firstName" class="form-label">First Name</label>
-              <input type="text" id="firstName" name="firstName" class="form-control" placeholder="John" required />
-              <div class="invalid-feedback">First name is required.</div>
+              <input type="text" id="firstName" name="firstName" class="form-input" placeholder="John" required />
             </div>
-            <div class="col-md-6">
+            <div class="form-group" style="margin:0;">
               <label for="lastName" class="form-label">Last Name</label>
-              <input type="text" id="lastName" name="lastName" class="form-control" placeholder="Doe" required />
-              <div class="invalid-feedback">Last name is required.</div>
+              <input type="text" id="lastName" name="lastName" class="form-input" placeholder="Doe" required />
             </div>
           </div>
-          <div class="row g-3 mt-1">
-            <div class="col-md-6">
-              <label for="role" class="form-label">Role</label>
-              <select id="role" name="role" class="form-select" required>
-                <option value="company_admin">Company Admin (Full Workspace Access)</option>
-                <option value="hr">HR (Human Resources Manager)</option>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;">
+            <div class="form-group" style="margin:0;">
+              <label for="role" class="form-label">Workspace Role</label>
+              <select id="role" name="role" class="form-input" required style="-webkit-appearance: none; appearance: none; background-image: url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"%2364748b\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m6 9 6 6 6-6\"/></svg>'); background-repeat: no-repeat; background-position: right 1rem center; background-size: 1.1rem; padding-right: 2.5rem;">
+                <option value="company_admin">Company Admin (Full Access)</option>
+                <option value="hr">HR Manager</option>
                 <option value="finance_manager">Finance Manager</option>
                 <option value="project_manager">Project Manager</option>
                 <option value="team_lead">Team Lead</option>
-                <option value="employee">Employee / Staff Member</option>
+                <option value="employee">Employee</option>
               </select>
-              <div class="invalid-feedback">Please select a role.</div>
             </div>
-            <div class="col-md-6">
+            <div class="form-group" style="margin:0;">
               <label for="phone" class="form-label">Phone Number</label>
-              <input type="tel" id="phone" name="phone" class="form-control" placeholder="+1 (555) 000-0000" />
+              <input type="tel" id="phone" name="phone" class="form-input" placeholder="+1 (555) 000-0000" />
             </div>
           </div>
-          <div class="form-group mt-3">
+
+          <div class="form-group" style="margin:0;">
             <label for="department" class="form-label">Department</label>
-            <input type="text" id="department" name="department" class="form-control" placeholder="Engineering, HR, Sales, etc." />
+            <input type="text" id="department" name="department" class="form-input" placeholder="Engineering, HR, Architecture, Operations" />
           </div>
-          <div class="form-group mt-3">
+
+          <div class="form-group" style="margin:0;">
             <label for="reg-email" class="form-label">Work Email</label>
-            <div class="input-group-icon">
-              <i class="bi bi-envelope-fill input-icon"></i>
-              <input type="email" id="reg-email" name="email" class="form-control" placeholder="you@company.com" autocomplete="email" required />
-            </div>
-            <div class="invalid-feedback">A valid email is required.</div>
+            <input type="email" id="reg-email" name="email" class="form-input" placeholder="you@company.com" autocomplete="email" required />
           </div>
-          <div class="form-group mt-3">
+
+          <div class="form-group" style="margin:0;">
             <label for="reg-password" class="form-label">Password</label>
-            <div class="input-group-icon">
-              <i class="bi bi-lock-fill input-icon"></i>
-              <input type="password" id="reg-password" name="password" class="form-control" placeholder="Min. 8 characters" autocomplete="new-password" required minlength="8" />
-              <button type="button" class="password-toggle" data-target="reg-password"><i class="bi bi-eye"></i></button>
+            <div style="position: relative;">
+              <input type="password" id="reg-password" name="password" class="form-input" placeholder="Minimum 8 characters" autocomplete="new-password" required minlength="8" style="padding-right: 3rem;" />
+              <button type="button" class="password-toggle" data-target="reg-password" style="position: absolute; right: 1.1rem; top: 1.1rem; background: none; border: none; cursor: pointer; color: var(--muted-text);">
+                <i data-lucide="eye" style="width: 1.1rem; height: 1.1rem; stroke-width: 1.7;"></i>
+              </button>
             </div>
-            <div class="password-strength mt-2" id="pw-strength-bar">
-              <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
-              <span class="strength-label" id="strength-label">Enter a password</span>
+            <!-- Strength Indicator -->
+            <div style="margin-top: 0.75rem;">
+              <div style="height: 3px; background-color: var(--border); border-radius: 1.5px; overflow: hidden; margin-bottom: 0.25rem;">
+                <div id="strength-fill" style="height: 100%; width: 0%; background-color: var(--accent); transition: width 0.3s ease;"></div>
+              </div>
+              <span id="strength-label" style="font-size: 0.7rem; color: var(--muted-text); font-weight: 300;">Enter password criteria</span>
             </div>
-            <div class="invalid-feedback">Password must be at least 8 characters.</div>
           </div>
-          <div class="form-group mt-3">
+
+          <div class="form-group" style="margin:0;">
             <label for="confirm-password" class="form-label">Confirm Password</label>
-            <div class="input-group-icon">
-              <i class="bi bi-lock-fill input-icon"></i>
-              <input type="password" id="confirm-password" name="confirmPassword" class="form-control" placeholder="Repeat password" required />
-              <button type="button" class="password-toggle" data-target="confirm-password"><i class="bi bi-eye"></i></button>
+            <div style="position: relative;">
+              <input type="password" id="confirm-password" name="confirmPassword" class="form-input" placeholder="Verify password" required style="padding-right: 3rem;" />
+              <button type="button" class="password-toggle" data-target="confirm-password" style="position: absolute; right: 1.1rem; top: 1.1rem; background: none; border: none; cursor: pointer; color: var(--muted-text);">
+                <i data-lucide="eye" style="width: 1.1rem; height: 1.1rem; stroke-width: 1.7;"></i>
+              </button>
             </div>
-            <div class="invalid-feedback">Passwords must match.</div>
           </div>
-          <button type="submit" class="btn btn-primary btn-auth w-100 mt-4">
-            Continue <i class="bi bi-arrow-right ms-1"></i>
+
+          <button type="submit" class="btn-block" style="width: 100%; padding: 1rem; margin-top: 1rem;">
+            <span>Continue parameters</span>
+            <i data-lucide="arrow-right" style="width: 1.1rem; height: 1.1rem; stroke-width: 1.7;"></i>
           </button>
         </form>
       </div>
 
-      <!-- Step 2: Company Info -->
-      <div class="reg-step d-none" id="step-2">
-        <form id="step2-form" novalidate>
-          <div class="form-group mb-3">
+      <!-- Step 2: Company Details -->
+      <div class="reg-step" id="step-2" style="display: none;">
+        <form id="step2-form" novalidate style="display: grid; gap: 1.5rem;">
+          <div class="form-group" style="margin:0;">
             <label for="companyName" class="form-label">Company Name</label>
-            <div class="input-group-icon">
-              <i class="bi bi-building input-icon"></i>
-              <input type="text" id="companyName" name="companyName" class="form-control" placeholder="Acme Corporation" required />
-            </div>
-            <div class="invalid-feedback">Company name is required.</div>
+            <input type="text" id="companyName" name="companyName" class="form-input" placeholder="Acme Spatial Studio" required />
           </div>
-          <div class="form-group mb-3">
-            <label for="industry" class="form-label">Industry</label>
-            <select id="industry" name="industry" class="form-select" required>
-              <option value="">Select your industry...</option>
-              <option>Technology</option>
-              <option>Finance & Banking</option>
-              <option>Healthcare</option>
-              <option>Manufacturing</option>
-              <option>Retail & E-Commerce</option>
-              <option>Construction</option>
-              <option>Education</option>
+
+          <div class="form-group" style="margin:0;">
+            <label for="industry" class="form-label">Industry Sector</label>
+            <select id="industry" name="industry" class="form-input" required style="-webkit-appearance: none; appearance: none; background-image: url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"%2364748b\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m6 9 6 6 6-6\"/></svg>'); background-repeat: no-repeat; background-position: right 1rem center; background-size: 1.1rem; padding-right: 2.5rem;">
+              <option value="">Select industry...</option>
+              <option>Architecture & Design</option>
+              <option>Construction & Masonry</option>
+              <option>Technology & Code</option>
+              <option>Finance & Real Estate</option>
               <option>Logistics & Supply Chain</option>
               <option>Professional Services</option>
-              <option>Other</option>
+              <option>Other Sector</option>
             </select>
-            <div class="invalid-feedback">Please select an industry.</div>
           </div>
-          <div class="row g-3 mb-3">
-            <div class="col-md-6">
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;">
+            <div class="form-group" style="margin:0;">
               <label for="companySize" class="form-label">Company Size</label>
-              <select id="companySize" name="companySize" class="form-select" required>
-                <option value="">Select...</option>
-                <option>1–10</option>
-                <option>11–50</option>
-                <option>51–200</option>
-                <option>201–500</option>
-                <option>500+</option>
+              <select id="companySize" name="companySize" class="form-input" required>
+                <option value="">Select size...</option>
+                <option>1–10 nodes</option>
+                <option>11–50 nodes</option>
+                <option>51–200 nodes</option>
+                <option>201–500 nodes</option>
+                <option>500+ nodes</option>
               </select>
-              <div class="invalid-feedback">Required.</div>
             </div>
-            <div class="col-md-6">
-              <label for="country" class="form-label">Country</label>
-              <input type="text" id="country" name="country" class="form-control" placeholder="United States" required />
-              <div class="invalid-feedback">Required.</div>
+            <div class="form-group" style="margin:0;">
+              <label for="country" class="form-label">Country Base</label>
+              <input type="text" id="country" name="country" class="form-input" placeholder="Italy" required />
             </div>
           </div>
-          <div class="form-group mb-4">
-            <label for="companyWebsite" class="form-label">Website <span class="text-muted">(optional)</span></label>
-            <div class="input-group-icon">
-              <i class="bi bi-globe input-icon"></i>
-              <input type="url" id="companyWebsite" name="website" class="form-control" placeholder="https://yourcompany.com" />
-            </div>
+
+          <div class="form-group" style="margin:0;">
+            <label for="companyWebsite" class="form-label">Corporate Website (Optional)</label>
+            <input type="url" id="companyWebsite" name="website" class="form-input" placeholder="https://studio.com" />
           </div>
-          <div class="d-flex gap-2">
-            <button type="button" class="btn btn-outline-secondary btn-auth flex-fill" id="back-to-step1">
-              <i class="bi bi-arrow-left me-1"></i> Back
+
+          <div style="display: flex; gap: 1.25rem; margin-top: 1rem;">
+            <button type="button" class="btn-block btn-block-outline" id="back-to-step1" style="flex: 1; padding: 1rem;">
+              <i data-lucide="arrow-left" style="width: 1.1rem; height: 1.1rem; stroke-width: 1.7;"></i>
+              <span>Back</span>
             </button>
-            <button type="submit" class="btn btn-primary btn-auth flex-fill" id="submit-register">
-              <span class="btn-text">Create Workspace</span>
-              <span class="btn-spinner spinner-border spinner-border-sm d-none" role="status"></span>
+            <button type="submit" class="btn-block" id="submit-register" style="flex: 1; padding: 1rem;">
+              <span class="btn-text">Create Node</span>
+              <span class="btn-spinner" style="display: none; border: 2px solid var(--background); border-top: 2px solid var(--accent); width: 1.25rem; height: 1.25rem; border-radius: 50%; animation: spin 1s linear infinite;"></span>
             </button>
           </div>
         </form>
       </div>
 
-      <!-- Step 3: Success -->
-      <div class="reg-step d-none text-center" id="step-3">
-        <div class="success-animation mb-4">
-          <div class="success-icon"><i class="bi bi-check-circle-fill"></i></div>
-        </div>
-        <h4 class="fw-bold mb-2">Workspace Created!</h4>
-        <p class="text-muted mb-4">Your Nexus Ops workspace is ready. You'll be redirected to your dashboard shortly.</p>
-        <div class="spinner-border text-primary spinner-border-sm" role="status"></div>
+      <!-- Step 3: Success Screen -->
+      <div class="reg-step" id="step-3" style="display: none; text-align: center; padding: 3rem 0;">
+        <i data-lucide="check-circle" style="width: 4rem; height: 4rem; color: var(--accent); stroke-width: 1.3; margin-bottom: 2rem;"></i>
+        <h3 class="display-serif" style="font-size: 2rem; margin-bottom: 0.75rem;">Node Initialized!</h3>
+        <p style="color: var(--muted-text); font-weight: 300; font-size: 0.95rem; margin-bottom: 2.5rem;">Your corporate database workspace is configured. Connecting telemetry channels shortly...</p>
+        <div style="border: 2px solid var(--border); border-top: 2px solid var(--accent); width: 1.75rem; height: 1.75rem; border-radius: 50%; display: inline-block; animation: spin 1s linear infinite;"></div>
       </div>
 
-      <p class="text-center text-muted small mt-4">
-        Already have an account?
-        <a href="/auth/login" data-link class="auth-link">Sign in</a>
-      </p>
+      <!-- Redirect to Sign-in link -->
+      <div style="text-align: center; border-top: 1px solid var(--border); padding-top: 1.75rem;">
+        <p style="font-size: 0.85rem; color: var(--muted-text); font-weight: 300;">
+          Already have an operational node?
+          <a href="/auth/login" style="color: var(--accent); text-decoration: none; font-weight: 600; margin-left: 0.25rem;">Sign in</a>
+        </p>
+      </div>
+
     </div>
   </div>
 </div>
+
+<style>
+  @media (min-width: 992px) {
+    div[style*="min-height: 100vh"] {
+      grid-template-columns: 1.1fr 0.9fr !important;
+    }
+    #auth-image-panel {
+      display: block !important;
+    }
+  }
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+</style>
 
 <script>
 (function() {
   let step1Data = {};
 
-  // Password visibility toggles
+  // Password visibility toggle
   document.querySelectorAll('.password-toggle').forEach(btn => {
     btn.addEventListener('click', () => {
       const input = document.getElementById(btn.dataset.target);
       const icon = btn.querySelector('i');
-      input.type = input.type === 'password' ? 'text' : 'password';
-      icon.className = input.type === 'text' ? 'bi bi-eye-slash' : 'bi bi-eye';
+      if (input.type === 'password') {
+        input.type = 'text';
+        if (window.lucide) {
+          icon.setAttribute('data-lucide', 'eye-off');
+          lucide.createIcons();
+        }
+      } else {
+        input.type = 'password';
+        if (window.lucide) {
+          icon.setAttribute('data-lucide', 'eye');
+          lucide.createIcons();
+        }
+      }
     });
   });
 
-  // Password strength meter
+  // Password strength meter logic
   const pwInput = document.getElementById('reg-password');
   const fill = document.getElementById('strength-fill');
   const label = document.getElementById('strength-label');
   const levels = [
-    { min: 0,  max: 25,  cls: 'weak',   txt: 'Weak',      color: '#ef4444' },
-    { min: 25, max: 50,  cls: 'fair',   txt: 'Fair',      color: '#f97316' },
-    { min: 50, max: 75,  cls: 'good',   txt: 'Good',      color: '#eab308' },
-    { min: 75, max: 100, cls: 'strong', txt: 'Strong',    color: '#22c55e' },
+    { min: 0,  max: 25,  txt: 'Weak Structure',   color: 'oklch(0.62 0.14 42)' },
+    { min: 25, max: 50,  txt: 'Fair Stability',   color: 'oklch(0.75 0.12 70)' },
+    { min: 50, max: 75,  txt: 'Good Density',     color: 'oklch(0.85 0.12 110)' },
+    { min: 75, max: 100, txt: 'Structural Grade', color: 'oklch(0.65 0.15 140)' }
   ];
 
   pwInput?.addEventListener('input', () => {
@@ -245,46 +262,51 @@
     if (/[A-Z]/.test(val)) score += 25;
     if (/[0-9]/.test(val)) score += 25;
     if (/[^A-Za-z0-9]/.test(val)) score += 25;
+    
     const lvl = levels.find(l => score > l.min && score <= l.max) || levels[0];
     fill.style.width = score + '%';
     fill.style.backgroundColor = lvl.color;
-    label.textContent = val.length === 0 ? 'Enter a password' : lvl.txt;
+    label.textContent = val.length === 0 ? 'Enter password criteria' : lvl.txt;
   });
 
-  function showAlert(msg, type = 'danger') {
+  function showAlert(msg) {
     const box = document.getElementById('register-alert');
-    box.className = `alert alert-${type}`;
     box.textContent = msg;
-    box.classList.remove('d-none');
+    box.style.display = 'block';
     box.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   function goToStep(n) {
-    document.querySelectorAll('.reg-step').forEach(s => s.classList.add('d-none'));
-    document.getElementById(`step-${n}`).classList.remove('d-none');
-    document.querySelectorAll('.step-item').forEach(s => {
+    document.querySelectorAll('.reg-step').forEach(s => s.style.display = 'none');
+    document.getElementById(`step-${n}`).style.display = 'grid';
+    
+    document.querySelectorAll('.step-progress-item').forEach(s => {
       const sn = parseInt(s.dataset.step);
-      s.classList.toggle('active', sn <= n);
-      s.classList.toggle('completed', sn < n);
+      s.style.opacity = sn <= n ? '1' : '0.4';
+      const numSpan = document.getElementById(`step-num-${sn}`);
+      if (numSpan) {
+        numSpan.style.color = sn <= n ? 'var(--accent)' : 'var(--foreground)';
+      }
     });
   }
 
-  // Step 1 submit
+  // Step 1 Form submit
   document.getElementById('step1-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
     const form = e.target;
+    document.getElementById('register-alert').style.display = 'none';
+
     if (!form.checkValidity()) {
-      form.classList.add('was-validated');
-      showAlert('Please check the form for invalid fields.');
+      showAlert('Please enter valid contact details and passwords.');
       return;
     }
     const pw = document.getElementById('reg-password').value;
     const cpw = document.getElementById('confirm-password').value;
     if (pw !== cpw) {
-      showAlert('Passwords do not match.');
+      showAlert('Verification password does not match.');
       return;
     }
-    document.getElementById('register-alert').classList.add('d-none');
+
     step1Data = {
       firstName: document.getElementById('firstName').value.trim(),
       lastName: document.getElementById('lastName').value.trim(),
@@ -300,19 +322,20 @@
   // Back to step 1
   document.getElementById('back-to-step1')?.addEventListener('click', () => goToStep(1));
 
-  // Step 2 submit
+  // Step 2 Form submit
   document.getElementById('step2-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const form = e.target;
+    document.getElementById('register-alert').style.display = 'none';
+
     if (!form.checkValidity()) {
-      form.classList.add('was-validated');
-      showAlert('Please check the company details form for invalid fields.');
+      showAlert('Please fill in required company profile fields.');
       return;
     }
 
     const submitBtn = document.getElementById('submit-register');
-    submitBtn.querySelector('.btn-text').classList.add('d-none');
-    submitBtn.querySelector('.btn-spinner').classList.remove('d-none');
+    submitBtn.querySelector('.btn-text').style.display = 'none';
+    submitBtn.querySelector('.btn-spinner').style.display = 'inline-block';
     submitBtn.disabled = true;
 
     const payload = {
@@ -330,27 +353,42 @@
     try {
       const res = await window.api.post('/api/auth/register', payload);
       if (res.success) {
-        window.auth.setToken(res.data.accessToken, res.data.user);
+        localStorage.setItem('opspilot_token', res.data.accessToken);
+        localStorage.setItem('opspilot_user', JSON.stringify(res.data.user));
+        
+        if (window.auth) {
+          window.auth.setToken(res.data.accessToken, res.data.user);
+        }
+        
+        // Hide step indicators and go to step 3
+        document.getElementById('step-progress-indicator').style.display = 'none';
         goToStep(3);
-        setTimeout(() => window.location.href = '/dashboard', 2500);
+        
+        setTimeout(() => {
+          window.location.href = '/magazine/dashboard'; // Route to the premium minimalist dashboard!
+        }, 2000);
       } else {
-        showAlert(res.message || 'Registration failed. Please try again.');
+        showAlert(res.message || 'Registration failed. Please check parameters.');
         if (res.code === 'EMAIL_ALREADY_EXISTS' || res.message?.toLowerCase().includes('email')) {
           goToStep(1);
         }
       }
     } catch (err) {
-      showAlert(err.message || 'An error occurred.');
+      showAlert(err.message || 'An error occurred during database setup.');
       if (err.code === 'EMAIL_ALREADY_EXISTS' || err.message?.toLowerCase().includes('email')) {
         goToStep(1);
       }
     } finally {
-      submitBtn.querySelector('.btn-text').classList.remove('d-none');
-      submitBtn.querySelector('.btn-spinner').classList.add('d-none');
+      submitBtn.querySelector('.btn-text').style.display = 'inline';
+      submitBtn.querySelector('.btn-spinner').style.display = 'none';
       submitBtn.disabled = false;
     }
   });
 
-  if (window.auth?.isAuthenticated()) window.location.href = '/dashboard';
+  // Redirect if already logged in
+  const token = localStorage.getItem('opspilot_token') || localStorage.getItem('token');
+  if (token) {
+    window.location.href = '/magazine/dashboard';
+  }
 })();
 </script>

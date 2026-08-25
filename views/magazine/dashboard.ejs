@@ -1,0 +1,304 @@
+<!-- views/magazine/dashboard.ejs -->
+
+<div class="max-width-container section-padding" style="padding-top: 4rem;">
+  <!-- Header -->
+  <div style="border-bottom: 1px solid var(--border); padding-bottom: 2.5rem; margin-bottom: 4rem; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 2rem;">
+    <div>
+      <p class="micro-label" style="margin-bottom: 1rem;">Workspace Control</p>
+      <h1 class="display-serif" style="font-size: 3.5rem;">Design Telemetry</h1>
+    </div>
+    <div style="display: flex; gap: 1rem;">
+      <button class="btn-block btn-block-outline" id="refresh-dashboard-btn" style="padding: 0.75rem 1.25rem;">
+        <i data-lucide="rotate-cw" style="width: 1rem; height: 1rem; stroke-width: 1.7;"></i>
+        <span>Refresh Stats</span>
+      </button>
+      <button class="btn-block" id="system-access-btn" style="padding: 0.75rem 1.25rem;">
+        <span>Command Center</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- KPI Row -->
+  <div class="kpi-row">
+    <div class="kpi-item">
+      <div class="kpi-num" id="kpi-projects-count">06</div>
+      <div class="kpi-title">Active Projects</div>
+    </div>
+    <div class="kpi-item">
+      <div class="kpi-num" id="kpi-spaces-count">12</div>
+      <div class="kpi-title">Allocated Spaces</div>
+    </div>
+    <div class="kpi-item">
+      <div class="kpi-num" id="kpi-load-factor">74%</div>
+      <div class="kpi-title">Structural Load</div>
+    </div>
+    <div class="kpi-item">
+      <div class="kpi-num" id="kpi-budget-factor">4.8M</div>
+      <div class="kpi-title">Capital Allocation</div>
+    </div>
+  </div>
+
+  <!-- Main Dashboard Panels Grid -->
+  <div class="dashboard-grid">
+    
+    <!-- Left Column: Timelines & Tasks -->
+    <div>
+      <div class="dashboard-panel">
+        <h2 class="display-serif panel-title" style="font-size: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem;">Project Timeline</h2>
+        
+        <div id="timeline-loading-spinner" style="display:none; text-align: center; padding: 2rem 0;">
+          <div style="border: 2px solid var(--border); border-top: 2px solid var(--accent); width: 2rem; height: 2rem; border-radius: 50%; display: inline-block; animation: spin 1s linear infinite;"></div>
+        </div>
+
+        <div class="timeline-container" id="timeline-list">
+          <!-- Timeline Items -->
+          <div class="timeline-item">
+            <div class="timeline-date">28/08</div>
+            <div class="timeline-content">
+              <h4 class="timeline-title">Monolithic Concrete Foundation Pouring</h4>
+              <p class="timeline-desc">Laying down the structural substrate for the primary workspace pavilion. Density validation at 98% required.</p>
+            </div>
+          </div>
+          
+          <div class="timeline-item">
+            <div class="timeline-date">02/09</div>
+            <div class="timeline-content">
+              <h4 class="timeline-title">Terracotta Partition Assembly</h4>
+              <p class="timeline-desc">Arranging kiln-fired clay blocks to subdivide internal operational layouts. Optimal solar capture alignment.</p>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-date">10/09</div>
+            <div class="timeline-content">
+              <h4 class="timeline-title">Travertine Slab Polishing & Mount</h4>
+              <p class="timeline-desc">Securing floating admin desks in the flooded light gallery. Sharp shadow casting tests.</p>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-date">15/09</div>
+            <div class="timeline-content">
+              <h4 class="timeline-title">Structural Joint Rusted Steel Inspection</h4>
+              <p class="timeline-desc">Validating tension capabilities of weathered steel alloy columns at the core node.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: System Telemetry Dial Control -->
+    <div>
+      <div class="dashboard-panel">
+        <h2 class="display-serif panel-title" style="font-size: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem;">Operations Flow</h2>
+        
+        <!-- Live Dial Interface -->
+        <div style="display: grid; gap: 2rem;">
+          <p style="font-size: 0.9rem; color: var(--muted-text); font-weight: 300;">
+            Adjust the simulated client flow to analyze load shifts on the architectural substrate.
+          </p>
+
+          <!-- Interactive Slider Control -->
+          <div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.75rem;">
+              <span>Simulated Inflow Rate</span>
+              <span id="slider-value-display" style="font-weight: 600; color: var(--accent);">45 Clients / Hr</span>
+            </div>
+            <input type="range" min="10" max="120" value="45" style="width: 100%; accent-color: var(--accent); background-color: var(--border); outline: none; height: 4px; border-radius: 2px; cursor: pointer;" id="telemetry-slider">
+          </div>
+
+          <!-- Dynamic Result Display Gauges -->
+          <div style="display: grid; gap: 1.5rem; margin-top: 1rem; border-top: 1px solid var(--border); padding-top: 1.5rem;">
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 0.5rem; font-weight: 300;">
+                <span>Substrate Integrity (MPa)</span>
+                <span id="gauge-integrity-val" style="font-weight: 500;">85 MPa</span>
+              </div>
+              <div style="height: 4px; background-color: var(--muted); border-radius: 2px; overflow: hidden;">
+                <div style="height: 100%; width: 70%; background-color: var(--accent); transition: width 0.3s ease;" id="gauge-integrity-bar"></div>
+              </div>
+            </div>
+
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 0.5rem; font-weight: 300;">
+                <span>Ambient Friction Noise</span>
+                <span id="gauge-noise-val" style="font-weight: 500;">0.34 dB</span>
+              </div>
+              <div style="height: 4px; background-color: var(--muted); border-radius: 2px; overflow: hidden;">
+                <div style="height: 100%; width: 34%; background-color: var(--foreground); transition: width 0.3s ease;" id="gauge-noise-bar"></div>
+              </div>
+            </div>
+
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 0.5rem; font-weight: 300;">
+                <span>System Heat Output</span>
+                <span id="gauge-heat-val" style="font-weight: 500;">1.8 kW</span>
+              </div>
+              <div style="height: 4px; background-color: var(--muted); border-radius: 2px; overflow: hidden;">
+                <div style="height: 100%; width: 45%; background-color: var(--accent); transition: width 0.3s ease;" id="gauge-heat-bar"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<style>
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // 1. Redirection to full Command center if active
+    const sysBtn = document.getElementById('system-access-btn');
+    if (sysBtn) {
+      sysBtn.addEventListener('click', () => {
+        window.location.href = '/dashboard';
+      });
+    }
+
+    // 2. Fetch live metrics from actual workspace database if user is authenticated
+    const token = localStorage.getItem('opspilot_token') || localStorage.getItem('token');
+    
+    async function loadLiveWorkspaceMetrics() {
+      if (!token) return;
+      
+      const spinner = document.getElementById('timeline-loading-spinner');
+      const timelineList = document.getElementById('timeline-list');
+      
+      if (spinner) spinner.style.display = 'block';
+      
+      try {
+        // Fetch dashboard KPIs
+        const kpiRes = await fetch('/api/dashboard/kpis', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const kpiResult = await kpiRes.json();
+        
+        if (kpiResult.success) {
+          const d = kpiResult.data;
+          
+          if (d.activeProjects) {
+            document.getElementById('kpi-projects-count').textContent = String(d.activeProjects.value).padStart(2, '0');
+          }
+          if (d.totalAssets) {
+            document.getElementById('kpi-spaces-count').textContent = String(d.totalAssets.value).padStart(2, '0');
+          }
+          if (d.openTasks) {
+            document.getElementById('kpi-load-factor').textContent = (d.openTasks.value > 10 ? '92%' : '58%');
+          }
+          if (d.revenue) {
+            // format budget factor in Millions
+            const rev = d.revenue.value || 0;
+            const factor = rev >= 1000000 ? (rev / 1000000).toFixed(1) + 'M' : (rev / 1000).toFixed(0) + 'K';
+            document.getElementById('kpi-budget-factor').textContent = factor;
+          }
+        }
+
+        // Fetch recent tasks or projects to render timeline
+        const projRes = await fetch('/api/projects', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const projResult = await projRes.json();
+
+        if (projResult.success && projResult.data && projResult.data.length > 0) {
+          const projects = projResult.data.slice(0, 4);
+          let html = '';
+          
+          projects.forEach((proj, idx) => {
+            const dateObj = new Date(proj.endDate || proj.createdAt);
+            const day = String(dateObj.getDate()).padStart(2, '0');
+            const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const status = proj.status || 'Active';
+            
+            html += `
+              <div class="timeline-item">
+                <div class="timeline-date">${day}/${month}</div>
+                <div class="timeline-content">
+                  <h4 class="timeline-title">${proj.name}</h4>
+                  <p class="timeline-desc">${proj.description || 'No description provided.'} Status: <strong style="color:var(--accent); text-transform:uppercase; font-size:0.75rem;">${status}</strong></p>
+                </div>
+              </div>
+            `;
+          });
+          
+          if (timelineList) timelineList.innerHTML = html;
+        }
+      } catch(err) {
+        console.warn('Live API telemetry load failed. Reverting to design presets.', err);
+      } finally {
+        if (spinner) spinner.style.display = 'none';
+      }
+    }
+
+    // Load initial
+    loadLiveWorkspaceMetrics();
+
+    // Refresh Button interaction
+    const refreshBtn = document.getElementById('refresh-dashboard-btn');
+    if (refreshBtn) {
+      refreshBtn.addEventListener('click', () => {
+        refreshBtn.disabled = true;
+        const icon = refreshBtn.querySelector('i');
+        if (icon) {
+          icon.style.transform = 'rotate(360deg)';
+          icon.style.transition = 'transform 0.8s ease';
+        }
+        
+        loadLiveWorkspaceMetrics();
+        
+        setTimeout(() => {
+          refreshBtn.disabled = false;
+          if (icon) {
+            icon.style.transform = 'rotate(0deg)';
+            icon.style.transition = 'none';
+          }
+        }, 800);
+      });
+    }
+
+    // 3. Telemetry Inflow Slider Dial Logic
+    const slider = document.getElementById('telemetry-slider');
+    const sliderVal = document.getElementById('slider-value-display');
+    const integrityVal = document.getElementById('gauge-integrity-val');
+    const integrityBar = document.getElementById('gauge-integrity-bar');
+    const noiseVal = document.getElementById('gauge-noise-val');
+    const noiseBar = document.getElementById('gauge-noise-bar');
+    const heatVal = document.getElementById('gauge-heat-val');
+    const heatBar = document.getElementById('gauge-heat-bar');
+
+    if (slider) {
+      slider.addEventListener('input', () => {
+        const val = parseInt(slider.value);
+        sliderVal.textContent = `${val} Clients / Hr`;
+
+        // Physics formulas logic to compute values
+        const noise = (val * 0.007).toFixed(2);
+        const noisePercentage = Math.min(100, Math.round(val * 0.8));
+        
+        const integrity = Math.round(110 - (val * 0.45));
+        const integrityPercentage = Math.min(100, Math.round(integrity * 0.8));
+        
+        const heat = (val * 0.04).toFixed(1);
+        const heatPercentage = Math.min(100, Math.round(val * 0.85));
+
+        // Update DOM
+        noiseVal.textContent = `${noise} dB`;
+        noiseBar.style.width = `${noisePercentage}%`;
+
+        integrityVal.textContent = `${integrity} MPa`;
+        integrityBar.style.width = `${integrityPercentage}%`;
+
+        heatVal.textContent = `${heat} kW`;
+        heatBar.style.width = `${heatPercentage}%`;
+      });
+    }
+
+  });
+</script>

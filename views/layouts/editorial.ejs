@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Nexus Ops — Architectural Command Center. Spacious, Minimalist, Sophisticated.">
+  <title><%= typeof title !== 'undefined' ? title : 'Nexus Ops Command Center' %></title>
+
+  <!-- Google Fonts: Playfair Display (Serif) & Inter (Sans-serif) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+  <!-- Core Editorial Design Stylesheet -->
+  <link rel="stylesheet" href="/css/editorial.css">
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    // Apply saved theme immediately to prevent flash
+    (function() {
+      const t = localStorage.getItem('editorial_theme') || 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- Sticky Header -->
+  <header class="editorial-header">
+    <div class="max-width-container header-container">
+      <a href="/magazine" class="brand-logo">NEXUS OPS</a>
+      
+      <nav>
+        <ul class="nav-links">
+          <li><a href="/magazine" class="nav-link">Home</a></li>
+          <li><a href="/magazine/spaces" class="nav-link">Spaces</a></li>
+          <li><a href="/magazine/dashboard" class="nav-link">Dashboard</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <!-- Theme Toggle Button -->
+        <button class="btn-icon" id="theme-toggle-btn" aria-label="Toggle Theme">
+          <i data-lucide="sun" id="theme-icon-sun" style="stroke-width: 1.7;"></i>
+          <i data-lucide="moon" id="theme-icon-moon" style="display: none; stroke-width: 1.7;"></i>
+        </button>
+
+        <!-- Sidebar Trigger Button -->
+        <button class="btn-block btn-block-outline" id="sidebar-trigger-btn">
+          Enter Workspace
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Page Content Injector -->
+  <main class="page-content">
+    <%- body %>
+  </main>
+
+  <!-- Slide-out Sidebar Drawer (Modal) -->
+  <div class="modal-overlay" id="sidebar-overlay"></div>
+  <aside class="slide-sidebar" id="sidebar-drawer">
+    <div class="sidebar-header">
+      <h3 class="display-serif" style="font-size: 1.8rem; letter-spacing: -0.02em;">Workspace Access</h3>
+      <button class="btn-icon" id="sidebar-close-btn" aria-label="Close Sidebar">
+        <i data-lucide="x" style="stroke-width: 1.7;"></i>
+      </button>
+    </div>
+
+    <!-- Dynamic Session Display / Login Form -->
+    <div id="sidebar-auth-container">
+      <p class="micro-label" style="margin-bottom: 2rem;">Sign In</p>
+      
+      <!-- Quick Info Banner -->
+      <div style="background-color: var(--muted); border: 1px solid var(--border); padding: 1.25rem; border-radius: var(--radius); margin-bottom: 2.5rem;">
+        <p style="font-size: 0.85rem; font-weight: 300;">
+          Authenticate to access your workspace. Standard accounts can use:
+          <br><strong style="font-weight:500;">superadmin@opspilot.com</strong>
+          <br>Password: <strong style="font-weight:500;">SuperAdmin@123</strong>
+        </p>
+      </div>
+
+      <div id="login-alert" style="display: none; background-color: var(--accent); color: var(--background); padding: 1rem; border-radius: var(--radius); margin-bottom: 1.5rem; font-size: 0.85rem;"></div>
+
+      <form id="drawer-login-form">
+        <div class="form-group">
+          <label class="form-label" for="drawer-email">Email Address</label>
+          <input class="form-input" type="email" id="drawer-email" name="email" placeholder="name@company.com" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="drawer-password">Password</label>
+          <input class="form-input" type="password" id="drawer-password" name="password" placeholder="••••••••" required>
+        </div>
+
+        <button class="btn-block" type="submit" style="width: 100%; padding: 1rem; margin-top: 1.5rem;" id="login-submit-btn">
+          Authenticate
+        </button>
+      </form>
+      
+      <div id="drawer-logged-in-state" style="display: none; text-align: center; padding: 2rem 0;">
+        <i data-lucide="user-check" style="width: 3.5rem; height: 3.5rem; color: var(--accent); stroke-width: 1.3; margin-bottom: 1.5rem;"></i>
+        <h4 class="display-serif" style="font-size: 1.5rem; margin-bottom: 0.5rem;" id="logged-user-name">Welcome Back</h4>
+        <p style="font-size: 0.9rem; color: var(--muted-text); margin-bottom: 2rem;" id="logged-user-email">user@company.com</p>
+        
+        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+          <a href="/magazine/dashboard" class="btn-block" style="width: 100%;">
+            Go to Dashboard
+          </a>
+          <button class="btn-block btn-block-outline" id="drawer-logout-btn" style="width: 100%;">
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Footer -->
+  <footer class="editorial-footer">
+    <div class="max-width-container footer-grid">
+      <div class="footer-brand">
+        <a href="/magazine" class="brand-logo" style="font-size: 1.8rem;">NEXUS OPS</a>
+        <p style="font-size: 0.95rem; font-weight: 300; max-width: 350px; color: var(--muted-text);">
+          An editorial approach to operational design. Raw materials, structural logic, and clean organization aligned in harmony.
+        </p>
+      </div>
+
+      <div>
+        <p class="micro-label" style="margin-bottom: 1.5rem;">Exploration</p>
+        <ul class="footer-links">
+          <li><a href="/magazine" class="footer-link">Home Portal</a></li>
+          <li><a href="/magazine/spaces" class="footer-link">Architectural Spaces</a></li>
+          <li><a href="/magazine/dashboard" class="footer-link">Design Telemetry</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <p class="micro-label" style="margin-bottom: 1.5rem;">Workspace</p>
+        <ul class="footer-links">
+          <li><a href="/auth/login" class="footer-link">Standard Portal</a></li>
+          <li><a href="/auth/register" class="footer-link">Join Network</a></li>
+          <li><a href="/health" class="footer-link">System Health</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="max-width-container footer-copy">
+      <div>&copy; <%= new Date().getFullYear() %> Nexus Ops. Built with raw stone, metal, and pure layouts.</div>
+    </div>
+  </footer>
+
+  <!-- Core Javascript Interactions -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Initialize Lucide Icons
+      lucide.createIcons();
+
+      // 2. Theme Switching Logic
+      const themeToggleBtn = document.getElementById('theme-toggle-btn');
+      const sunIcon = document.getElementById('theme-icon-sun');
+      const moonIcon = document.getElementById('theme-icon-moon');
+
+      function updateThemeIcons(theme) {
+        if (theme === 'dark') {
+          sunIcon.style.display = 'none';
+          moonIcon.style.display = 'inline-block';
+        } else {
+          sunIcon.style.display = 'inline-block';
+          moonIcon.style.display = 'none';
+        }
+      }
+
+      // Initial state icon setup
+      const initialTheme = document.documentElement.getAttribute('data-theme') || 'light';
+      updateThemeIcons(initialTheme);
+
+      themeToggleBtn.addEventListener('click', () => {
+        const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+        const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', newTheme);
+        localStorage.setItem('editorial_theme', newTheme);
+        updateThemeIcons(newTheme);
+      });
+
+      // 3. Slide-out Drawer logic
+      const overlay = document.getElementById('sidebar-overlay');
+      const drawer = document.getElementById('sidebar-drawer');
+      const triggerBtn = document.getElementById('sidebar-trigger-btn');
+      const closeBtn = document.getElementById('sidebar-close-btn');
+
+      function openDrawer() {
+        overlay.classList.add('active');
+        drawer.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeDrawer() {
+        overlay.classList.remove('active');
+        drawer.classList.remove('active');
+        document.body.style.overflow = '';
+      }
+
+      triggerBtn.addEventListener('click', openDrawer);
+      closeBtn.addEventListener('click', closeDrawer);
+      overlay.addEventListener('click', closeDrawer);
+
+      // Check Authentication Session status in client-side storage
+      const token = localStorage.getItem('opspilot_token') || localStorage.getItem('token');
+      const userStr = localStorage.getItem('opspilot_user') || localStorage.getItem('user');
+      const authForm = document.getElementById('drawer-login-form');
+      const loggedState = document.getElementById('drawer-logged-in-state');
+      const userNameEl = document.getElementById('logged-user-name');
+      const userEmailEl = document.getElementById('logged-user-email');
+
+      if (token && userStr) {
+        try {
+          const user = JSON.parse(userStr);
+          userNameEl.textContent = user.fullName || user.username || 'Workspace Active';
+          userEmailEl.textContent = user.email || '';
+          authForm.style.display = 'none';
+          loggedState.style.display = 'block';
+          triggerBtn.textContent = 'Active Workspace';
+        } catch(e) {
+          localStorage.removeItem('opspilot_token');
+          localStorage.removeItem('opspilot_user');
+        }
+      }
+
+      // Handle Drawer sign-in
+      const loginAlert = document.getElementById('login-alert');
+      authForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        loginAlert.style.display = 'none';
+        
+        const email = document.getElementById('drawer-email').value;
+        const password = document.getElementById('drawer-password').value;
+        const submitBtn = document.getElementById('login-submit-btn');
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Authenticating...';
+
+        try {
+          // Perform sign-in against API
+          const response = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password, rememberMe: true })
+          });
+          const result = await response.json();
+
+          if (result.success) {
+            // Save token
+            const data = result.data;
+            localStorage.setItem('opspilot_token', data.accessToken);
+            localStorage.setItem('opspilot_user', JSON.stringify(data.user));
+            
+            // Set session token in window.auth style
+            if (window.auth) {
+              window.auth.setToken(data.accessToken, data.user);
+            }
+
+            // Update UI view
+            userNameEl.textContent = data.user.fullName || data.user.username || 'Workspace Active';
+            userEmailEl.textContent = data.user.email || '';
+            authForm.style.display = 'none';
+            loggedState.style.display = 'block';
+            triggerBtn.textContent = 'Active Workspace';
+            
+            // Optional: redirect to dashboard
+            setTimeout(() => {
+              window.location.href = '/magazine/dashboard';
+            }, 800);
+          } else {
+            loginAlert.textContent = result.message || 'Authentication failed. Please verify credentials.';
+            loginAlert.style.display = 'block';
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Authenticate';
+          }
+        } catch (err) {
+          loginAlert.textContent = 'Error connecting to workspace auth service.';
+          loginAlert.style.display = 'block';
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Authenticate';
+        }
+      });
+
+      // Handle Drawer logout
+      const logoutBtn = document.getElementById('drawer-logout-btn');
+      logoutBtn.addEventListener('click', () => {
+        localStorage.removeItem('opspilot_token');
+        localStorage.removeItem('opspilot_user');
+        if (window.auth) {
+          window.auth.clearSession();
+        }
+        window.location.reload();
+      });
+    });
+  </script>
+</body>
+</html>

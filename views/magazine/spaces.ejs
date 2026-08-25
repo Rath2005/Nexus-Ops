@@ -1,0 +1,232 @@
+<!-- views/magazine/spaces.ejs -->
+
+<div class="max-width-container section-padding" style="padding-top: 4rem;">
+  <!-- Header -->
+  <div style="border-bottom: 1px solid var(--border); padding-bottom: 2.5rem; margin-bottom: 5rem;">
+    <p class="micro-label" style="margin-bottom: 1rem;">Coordinate Portfolio</p>
+    <h1 class="display-serif" style="font-size: 3.5rem;">Architectural Spaces</h1>
+    <p style="color: var(--muted-text); max-width: 600px; margin-top: 1.5rem; font-weight: 300;">
+      A collection of physical work envelopes. Each coordinate represents an optimized friction coefficient between light, physical space, and team operational capability.
+    </p>
+  </div>
+
+  <!-- Space Detailed Grid -->
+  <div style="display: grid; gap: 7rem;">
+    
+    <!-- Item 1: Raw Concrete -->
+    <div style="display: grid; grid-template-columns: 1fr; gap: 3rem; align-items: center;" class="space-item-row">
+      <div class="card-image-container aspect-16-9" style="border: 1px solid var(--border); overflow: hidden; border-radius: var(--radius);">
+        <img src="/images/editorial/space-1.png" alt="Brutalist Concrete Pavilion" style="width: 100%; height: 100%; object-fit: cover;" class="card-img">
+      </div>
+      <div>
+        <span class="micro-label" style="margin-bottom: 1.5rem;">Coordinate 01 / Pavilion</span>
+        <h2 class="display-serif" style="font-size: 2.5rem; margin-bottom: 1.5rem;">The Brutalist Vault</h2>
+        <p style="color: var(--muted-text); font-weight: 300; margin-bottom: 2rem; max-width: 550px;">
+          Formed from poured, cast-in-place Portland cement. This vault shields administrative teams from ambient acoustic clutter, achieving a massive noise dampening factor of 0.82. Natural stone textures remain exposed to stimulate raw structural focus.
+        </p>
+        <button class="btn-block detail-trigger-btn" data-space-key="vault">
+          <span>View Blueprint</span>
+          <i data-lucide="layout" style="width: 1.1rem; height: 1.1rem; stroke-width: 1.7;"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Item 2: Rusted Steel -->
+    <div style="display: grid; grid-template-columns: 1fr; gap: 3rem; align-items: center;" class="space-item-row">
+      <div class="card-image-container aspect-16-9" style="border: 1px solid var(--border); overflow: hidden; border-radius: var(--radius);">
+        <img src="/images/editorial/space-2.png" alt="Rusted Steel Joint" style="width: 100%; height: 100%; object-fit: cover;" class="card-img">
+      </div>
+      <div>
+        <span class="micro-label" style="margin-bottom: 1.5rem;">Coordinate 02 / Core</span>
+        <h2 class="display-serif" style="font-size: 2.5rem; margin-bottom: 1.5rem;">The Oxide Pavilions</h2>
+        <p style="color: var(--muted-text); font-weight: 300; margin-bottom: 2rem; max-width: 550px;">
+          Framed in thick weathered structural steel plates. The surface oxidizes to form a protective terracotta-hued patina. Designed to carry heavy structural loads of up to 250 MPa, anchoring central databases and server cores.
+        </p>
+        <button class="btn-block detail-trigger-btn" data-space-key="oxide">
+          <span>View Blueprint</span>
+          <i data-lucide="layout" style="width: 1.1rem; height: 1.1rem; stroke-width: 1.7;"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Item 3: Travertine Stone -->
+    <div style="display: grid; grid-template-columns: 1fr; gap: 3rem; align-items: center;" class="space-item-row">
+      <div class="card-image-container aspect-16-9" style="border: 1px solid var(--border); overflow: hidden; border-radius: var(--radius);">
+        <img src="/images/editorial/space-3.png" alt="Travertine Desk" style="width: 100%; height: 100%; object-fit: cover;" class="card-img">
+      </div>
+      <div>
+        <span class="micro-label" style="margin-bottom: 1.5rem;">Coordinate 03 / Sanctum</span>
+        <h2 class="display-serif" style="font-size: 2.5rem; margin-bottom: 1.5rem;">Travertine Atrium</h2>
+        <p style="color: var(--muted-text); font-weight: 300; margin-bottom: 2rem; max-width: 550px;">
+          Carved from solid Italian travertine limestone blocks. This open-air atrium utilizes direct, sharp vertical daylight. Thermal mass handles high heat shifts, making it perfect for creative collaboration and design operations.
+        </p>
+        <button class="btn-block detail-trigger-btn" data-space-key="atrium">
+          <span>View Blueprint</span>
+          <i data-lucide="layout" style="width: 1.1rem; height: 1.1rem; stroke-width: 1.7;"></i>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Drawer for Blueprint Details (Slide-out) -->
+<div class="modal-overlay" id="blueprint-overlay"></div>
+<aside class="slide-sidebar" id="blueprint-drawer" style="max-width: 520px;">
+  <div class="sidebar-header">
+    <h3 class="display-serif" style="font-size: 1.8rem; letter-spacing: -0.02em;" id="blueprint-title">Vault Technical Sheet</h3>
+    <button class="btn-icon" id="blueprint-close-btn" aria-label="Close Blueprint Drawer">
+      <i data-lucide="x" style="stroke-width: 1.7;"></i>
+    </button>
+  </div>
+
+  <div style="display: grid; gap: 2rem;">
+    <p class="micro-label" id="blueprint-label">Coordinate 01</p>
+    
+    <!-- Specs list -->
+    <div style="display: grid; gap: 1.25rem; border-top: 1px solid var(--border); padding-top: 1.5rem;" id="blueprint-specs-container">
+      <!-- To be filled via script -->
+    </div>
+
+    <!-- Description -->
+    <div>
+      <h4 class="display-serif" style="font-size: 1.25rem; margin-bottom: 0.75rem;">Material Diagnostics</h4>
+      <p style="font-size: 0.9rem; color: var(--muted-text); font-weight: 300;" id="blueprint-long-desc">
+        Acoustic insulation, heat shielding, and mass coefficient calculations verified by system diagnostics.
+      </p>
+    </div>
+
+    <!-- Telemetry Diagram representation -->
+    <div style="border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; background-color: var(--muted); text-align: center;">
+      <span style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.15em; display: block; margin-bottom: 1rem; color: var(--accent);">Physical Geometry Diagram</span>
+      <div style="height: 120px; display: flex; align-items: flex-end; justify-content: center; gap: 1.5rem;" id="blueprint-visual-bars">
+        <div style="width: 16px; background-color: var(--foreground); height: 80%; transition: height 0.5s ease;"></div>
+        <div style="width: 16px; background-color: var(--accent); height: 60%; transition: height 0.5s ease;"></div>
+        <div style="width: 16px; background-color: var(--foreground); height: 45%; transition: height 0.5s ease;"></div>
+        <div style="width: 16px; background-color: var(--accent); height: 90%; transition: height 0.5s ease;"></div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<style>
+  @media (min-width: 992px) {
+    /* Asymmetrical columns for space listing rows */
+    .space-item-row {
+      grid-template-columns: 1.2fr 0.8fr;
+    }
+    
+    /* Reverse layout of every alternate row for asymmetric pacing */
+    .space-item-row:nth-child(even) {
+      grid-template-columns: 0.8fr 1.2fr;
+    }
+    .space-item-row:nth-child(even) > *:first-child {
+      order: 2;
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // Technical database sheets
+    const blueprints = {
+      vault: {
+        title: "The Brutalist Vault",
+        label: "Coordinate 01 / Pavilion",
+        desc: "Portland cement mix, reinforced with internal tensile rebars. Optimal acoustics and vibration absorption indices enable deep workflow focus.",
+        specs: [
+          { name: "Casting Method", value: "Double Wall Cast-In-Place" },
+          { name: "Compressive Strength", value: "85 MPa" },
+          { name: "Acoustic Insulation", value: "0.82 NRC" },
+          { name: "Thermal Mass Factor", value: "1.2 kW/K" },
+          { name: "Physical Height", value: "5.4 meters" }
+        ],
+        heights: [80, 60, 45, 90]
+      },
+      oxide: {
+        title: "The Oxide Pavilions",
+        label: "Coordinate 02 / Core",
+        desc: "A588 weathering steel beams joined via heavy structural welding. Designed to support major database equipment layouts.",
+        specs: [
+          { name: "Metal Spec", value: "A588 Weathering Alloy" },
+          { name: "Tensile Strength", value: "250 MPa" },
+          { name: "Surface Oxidation", value: "88% Rust Patina" },
+          { name: "Solar Reflection", value: "12% Albedo" },
+          { name: "Load Capacity", value: "450 tons/m²" }
+        ],
+        heights: [50, 95, 85, 30]
+      },
+      atrium: {
+        title: "Travertine Atrium",
+        label: "Coordinate 03 / Sanctum",
+        desc: "Travertine block columns carved in Tivoli. Features light shafts designed to optimize cognitive focus and creativity flow.",
+        specs: [
+          { name: "Stone Origin", value: "Tivoli Travertine Limestone" },
+          { name: "Compressive Load", value: "48 MPa" },
+          { name: "Shadow Index", value: "0.14 Sharp Contrast" },
+          { name: "Daylight Capture", value: "94% Direct Lux" },
+          { name: "Porous Volume", value: "18% Micro-Cavity" }
+        ],
+        heights: [90, 40, 75, 60]
+      }
+    };
+
+    // Sidebar drawer interactions
+    const overlay = document.getElementById('blueprint-overlay');
+    const drawer = document.getElementById('blueprint-drawer');
+    const closeBtn = document.getElementById('blueprint-close-btn');
+
+    function openDrawer(spaceKey) {
+      const data = blueprints[spaceKey];
+      if (!data) return;
+
+      // Populate drawer
+      document.getElementById('blueprint-title').textContent = data.title + " Technical Sheet";
+      document.getElementById('blueprint-label').textContent = data.label;
+      document.getElementById('blueprint-long-desc').textContent = data.desc;
+
+      // Build specs rows
+      let specsHtml = '';
+      data.specs.forEach(spec => {
+        specsHtml += `
+          <div style="display: flex; justify-content: space-between; font-size: 0.85rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border); font-weight: 300;">
+            <span style="color: var(--muted-text);">${spec.name}</span>
+            <span style="font-weight: 500;">${spec.value}</span>
+          </div>
+        `;
+      });
+      document.getElementById('blueprint-specs-container').innerHTML = specsHtml;
+
+      // Build charts
+      const bars = document.getElementById('blueprint-visual-bars').children;
+      if (bars.length === 4) {
+        bars[0].style.height = `${data.heights[0]}%`;
+        bars[1].style.height = `${data.heights[1]}%`;
+        bars[2].style.height = `${data.heights[2]}%`;
+        bars[3].style.height = `${data.heights[3]}%`;
+      }
+
+      // Show drawer
+      overlay.classList.add('active');
+      drawer.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeDrawer() {
+      overlay.classList.remove('active');
+      drawer.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    // Attach click triggers to buttons
+    document.querySelectorAll('.detail-trigger-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.spaceKey;
+        openDrawer(key);
+      });
+    });
+
+    closeBtn.addEventListener('click', closeDrawer);
+    overlay.addEventListener('click', closeDrawer);
+  });
+</script>

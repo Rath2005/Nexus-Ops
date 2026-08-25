@@ -30,7 +30,29 @@ function setMainLayout(req, res, next) {
 }
 
 // ── Redirect Root ─────────────────────────────────────────────────────────────
-router.get('/', (req, res) => res.redirect('/auth/login'));
+router.get('/', (req, res) => res.redirect('/magazine'));
+
+// ── Magazine Pages (Minimalist Editorial Design) ──────────────────────────────
+router.get('/magazine', (req, res) => {
+  res.render('magazine/index', {
+    layout: 'layouts/editorial',
+    title: 'Nexus Ops – Architecture & Operation'
+  });
+});
+
+router.get('/magazine/dashboard', (req, res) => {
+  res.render('magazine/dashboard', {
+    layout: 'layouts/editorial',
+    title: 'Dashboard – Nexus Ops Minimalist'
+  });
+});
+
+router.get('/magazine/spaces', (req, res) => {
+  res.render('magazine/spaces', {
+    layout: 'layouts/editorial',
+    title: 'Spaces – Nexus Ops Minimalist'
+  });
+});
 
 // ── Auth Pages ────────────────────────────────────────────────────────────────
 router.get('/auth/login',           setAuthLayout, (req, res) => res.render('auth/login',           { title: 'Sign In – Nexus Ops' }));

@@ -67,6 +67,7 @@ app.use(
           'cdn.jsdelivr.net',
           'cdnjs.cloudflare.com',
           'fonts.googleapis.com',
+          'unpkg.com',
         ],
         styleSrc: [
           "'self'",

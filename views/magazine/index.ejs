@@ -1,0 +1,262 @@
+<!-- views/magazine/index.ejs -->
+
+<!-- Hero Section -->
+<section class="max-width-container section-padding" style="border-bottom: 1px solid var(--border);">
+  <div class="hero-grid">
+    <!-- Left Column: Copy & CTAs -->
+    <div class="hero-content">
+      <div>
+        <p class="micro-label" style="margin-bottom: 1.5rem;">Volume I / Architectural Order</p>
+        <h1 class="display-serif" style="margin-bottom: 2rem;">Form Follows Operation.</h1>
+        <p class="hero-description">
+          A high-fashion command center engineered for structural purity. We align organizational assets, project telemetry, and human workflow in monolithic visual harmony. Raw materials meeting logical code.
+        </p>
+      </div>
+
+      <div class="hero-actions">
+        <!-- Triggers the slide-out drawer -->
+        <button class="btn-block" id="hero-enter-btn">
+          <span>Enter Workspace</span>
+          <i data-lucide="arrow-right" style="width: 1.1rem; height: 1.1rem; stroke-width: 2;"></i>
+        </button>
+        <a href="/magazine/dashboard" class="btn-block btn-block-outline">
+          View Telemetry
+        </a>
+      </div>
+    </div>
+
+    <!-- Right Column: Showcase Image -->
+    <div class="hero-image-wrapper">
+      <img src="/images/editorial/hero.png" alt="Brutalist concrete workspace pavilion" class="hero-image">
+      <div class="hero-mask"></div>
+      
+      <!-- Floating Circular Bookmark Button -->
+      <button class="bookmark-btn" id="hero-bookmark-btn" title="Bookmark Space" aria-label="Bookmark Space">
+        <i data-lucide="bookmark" id="bookmark-icon" style="width: 1.3rem; height: 1.3rem; stroke-width: 1.7;"></i>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- Visual Asymmetry Grid -->
+<section class="max-width-container section-padding">
+  <div style="margin-bottom: 5rem; max-width: 600px;">
+    <p class="micro-label" style="margin-bottom: 1.5rem;">The Curated Gallery</p>
+    <h2 class="display-serif" style="margin-bottom: 1.5rem;">Monolithic Slabs & Raw Masonry.</h2>
+    <p style="color: var(--muted-text); font-weight: 300;">
+      A study in spatial configuration. Explore our primary architectural layout coordinates. Hover over cards to inspect geometries.
+    </p>
+  </div>
+
+  <div class="grid-asymmetric">
+    <!-- Card 1 (Aspect 4:3) - Offset Downwards on Desktop -->
+    <a href="/magazine/spaces" class="editorial-card">
+      <div class="card-image-container aspect-4-3">
+        <img src="/images/editorial/space-1.png" alt="Raw concrete office interior" class="card-img">
+      </div>
+      <div class="card-body">
+        <span class="card-meta">Location 01 / Pavilion</span>
+        <h3 class="card-title">Concrete Monolith</h3>
+        <p class="card-desc">Brutalist concrete desk environments configured for zero distraction and high cognitive load capacity.</p>
+      </div>
+    </a>
+
+    <!-- Card 2 (Aspect 16:9) -->
+    <a href="/magazine/spaces" class="editorial-card">
+      <div class="card-image-container aspect-16-9">
+        <img src="/images/editorial/space-2.png" alt="Rusted metal architectural steel structure" class="card-img">
+      </div>
+      <div class="card-body">
+        <span class="card-meta">Location 02 / Core</span>
+        <h3 class="card-title">Rusted Steel Joint</h3>
+        <p class="card-desc">Earthy clay tiles combined with raw iron structural beams, creating a warm, organic workflow anchor.</p>
+      </div>
+    </a>
+
+    <!-- Card 3 (Aspect 4:3) -->
+    <a href="/magazine/spaces" class="editorial-card">
+      <div class="card-image-container aspect-4-3">
+        <img src="/images/editorial/space-3.png" alt="Monolithic travertine workspace table" class="card-img">
+      </div>
+      <div class="card-body">
+        <span class="card-meta">Location 03 / Sanctum</span>
+        <h3 class="card-title">Travertine Slab</h3>
+        <p class="card-desc">Sleek travertine stone desk floating in a flooded direct-light workspace for clear administrative planning.</p>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- Interactive Section: Material Telemetry Selector -->
+<section style="background-color: var(--muted); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);" class="section-padding">
+  <div class="max-width-container" style="display: grid; grid-template-columns: 1fr; gap: 4rem; align-items: center;">
+    
+    <div style="max-width: 600px; display: grid; gap: 2rem;">
+      <div>
+        <p class="micro-label" style="margin-bottom: 1.5rem;">Material System</p>
+        <h2 class="display-serif" style="margin-bottom: 1.5rem;">Interactive Space Configuration</h2>
+        <p style="color: var(--muted-text); font-weight: 300;">
+          Select different building media blocks to observe real-time structural metrics shifts. A representation of how structural physics guides digital management speed.
+        </p>
+      </div>
+
+      <!-- Selector Toggles (Block buttons, no pills) -->
+      <div style="display: flex; gap: 1rem; flex-wrap: wrap;" id="material-selector-grid">
+        <button class="btn-block material-btn active" data-material="concrete">Raw Concrete</button>
+        <button class="btn-block btn-block-outline material-btn" data-material="terracotta">Terracotta Clay</button>
+        <button class="btn-block btn-block-outline material-btn" data-material="travertine">Travertine Stone</button>
+        <button class="btn-block btn-block-outline material-btn" data-material="steel">Rusted Steel</button>
+      </div>
+    </div>
+
+    <!-- Live Parameters Dial Panel -->
+    <div style="border: 1px solid var(--border); border-radius: var(--radius); background-color: var(--card); padding: 3rem; display: grid; gap: 2.5rem; max-width: 700px;">
+      <h3 class="display-serif" style="font-size: 1.8rem;" id="selected-material-title">Raw Concrete</h3>
+
+      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem;">
+        <div>
+          <span style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted-text);">Density Purity</span>
+          <div class="display-serif" style="font-size: 3.5rem; color: var(--accent); line-height: 1.1;" id="metric-density">98%</div>
+        </div>
+        <div>
+          <span style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted-text);">Acoustic Dampening</span>
+          <div class="display-serif" style="font-size: 3.5rem; color: var(--accent); line-height: 1.1;" id="metric-acoustic">0.82</div>
+        </div>
+        <div>
+          <span style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted-text);">Thermal Mass Capacity</span>
+          <div class="display-serif" style="font-size: 3.5rem; color: var(--accent); line-height: 1.1;" id="metric-thermal">1.2 kW/K</div>
+        </div>
+        <div>
+          <span style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted-text);">Structural Integrity Load</span>
+          <div class="display-serif" style="font-size: 3.5rem; color: var(--accent); line-height: 1.1;" id="metric-load">85 MPa</div>
+        </div>
+      </div>
+
+      <!-- Description detail -->
+      <p id="material-description" style="font-size: 0.95rem; font-weight: 300; line-height: 1.6; border-top: 1px solid var(--border); padding-top: 1.5rem; color: var(--muted-text);">
+        Raw, cast-in-place concrete acts as a thermal ballast. Optimal acoustic performance coordinates work team cognitive clarity.
+      </p>
+    </div>
+
+  </div>
+</section>
+
+<!-- Inline Interactive Script for the Homepage -->
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // 1. Enter button clicks open the login sidebar drawer
+    const enterBtn = document.getElementById('hero-enter-btn');
+    const drawerBtn = document.getElementById('sidebar-trigger-btn');
+    if (enterBtn && drawerBtn) {
+      enterBtn.addEventListener('click', () => {
+        drawerBtn.click();
+      });
+    }
+
+    // 2. Bookmark interactive bookmarking
+    const bookmarkBtn = document.getElementById('hero-bookmark-btn');
+    const bookmarkIcon = document.getElementById('bookmark-icon');
+    let isBookmarked = false;
+
+    if (bookmarkBtn && bookmarkIcon) {
+      bookmarkBtn.addEventListener('click', () => {
+        isBookmarked = !isBookmarked;
+        if (isBookmarked) {
+          bookmarkIcon.style.fill = 'var(--accent)';
+          bookmarkIcon.style.stroke = 'var(--accent)';
+          bookmarkBtn.style.backgroundColor = 'var(--foreground)';
+          bookmarkBtn.style.color = 'var(--background)';
+          bookmarkBtn.style.borderColor = 'var(--foreground)';
+        } else {
+          bookmarkIcon.style.fill = 'none';
+          bookmarkIcon.style.stroke = 'currentColor';
+          bookmarkBtn.style.backgroundColor = 'var(--background)';
+          bookmarkBtn.style.color = 'var(--foreground)';
+          bookmarkBtn.style.borderColor = 'var(--border)';
+        }
+      });
+    }
+
+    // 3. Material Selector Interactive Telemetry
+    const materials = {
+      concrete: {
+        title: "Raw Concrete",
+        density: "98%",
+        acoustic: "0.82",
+        thermal: "1.2 kW/K",
+        load: "85 MPa",
+        desc: "Raw, cast-in-place concrete acts as a thermal ballast. Optimal acoustic performance coordinates work team cognitive clarity and architectural isolation."
+      },
+      terracotta: {
+        title: "Terracotta Clay",
+        density: "82%",
+        acoustic: "0.45",
+        thermal: "0.9 kW/K",
+        load: "22 MPa",
+        desc: "Earthy kiln-fired terracotta masonry bricks. Extremely rich texture absorbing local solar shifts, providing warm natural grounding to administrative nodes."
+      },
+      travertine: {
+        title: "Travertine Stone",
+        density: "94%",
+        acoustic: "0.68",
+        thermal: "1.4 kW/K",
+        load: "48 MPa",
+        desc: "Precision-sawn volcanic travertine slabs. Features micro-cavities that balance structural shadows and display absolute purity under direct ambient rays."
+      },
+      steel: {
+        title: "Rusted Steel",
+        density: "100%",
+        acoustic: "0.15",
+        thermal: "42 kW/K",
+        load: "250 MPa",
+        desc: "Weathering alloy steel plates with a raw oxidized oxide skin. Offers massive tensile capacity and strong planar geometries representing secure operations."
+      }
+    };
+
+    const selectorButtons = document.querySelectorAll('.material-btn');
+    const titleEl = document.getElementById('selected-material-title');
+    const densityEl = document.getElementById('metric-density');
+    const acousticEl = document.getElementById('metric-acoustic');
+    const thermalEl = document.getElementById('metric-thermal');
+    const loadEl = document.getElementById('metric-load');
+    const descEl = document.getElementById('material-description');
+
+    selectorButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        // Toggle active button UI
+        selectorButtons.forEach(b => {
+          b.classList.add('btn-block-outline');
+          b.classList.remove('active');
+        });
+        btn.classList.remove('btn-block-outline');
+        btn.classList.add('active');
+
+        // Extract database info
+        const key = btn.dataset.material;
+        const info = materials[key];
+
+        // Animate elements fading in/out
+        [titleEl, densityEl, acousticEl, thermalEl, loadEl, descEl].forEach(el => {
+          el.style.opacity = 0;
+          el.style.transform = 'translateY(5px)';
+          el.style.transition = 'all 0.3s ease';
+        });
+
+        setTimeout(() => {
+          titleEl.textContent = info.title;
+          densityEl.textContent = info.density;
+          acousticEl.textContent = info.acoustic;
+          thermalEl.textContent = info.thermal;
+          loadEl.textContent = info.load;
+          descEl.textContent = info.desc;
+
+          [titleEl, densityEl, acousticEl, thermalEl, loadEl, descEl].forEach(el => {
+            el.style.opacity = 1;
+            el.style.transform = 'translateY(0)';
+          });
+        }, 300);
+      });
+    });
+
+  });
+</script>
